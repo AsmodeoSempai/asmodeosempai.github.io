@@ -1,0 +1,12 @@
+[
+  { "imagen": "paso01.jpg", "titulo": "Entra a War League Planner", "texto": "Descarga la app gratis en Google Play. Regístrate con tu correo o con \"Continuar con Google\"." },
+  { "imagen": "paso02.jpg", "titulo": "Elige War Thunder", "texto": "En la pestaña Torneos, toca la tarjeta de War Thunder. Antes, crea tu escuadrón e invita a tu compañero desde \"Mi Escuadrón\"." },
+  { "imagen": "paso03.jpg", "titulo": "Entra a Torneos", "texto": "Elige \"Torneos\": torneos por equipos activos, próximos y terminados." },
+  { "imagen": "paso04.jpg", "titulo": "Busca la Copa", "texto": "En \"Próximos\" toca COPA DUPLA DE ACERO TEMPORADA 3." },
+  { "imagen": "paso05.jpg", "titulo": "Revisa el torneo", "texto": "Aquí ves la fecha, el formato (Bo3 y final Bo5), los vehículos, el modo y los mapas." },
+  { "imagen": "paso06.jpg", "titulo": "Inscribe a tu equipo", "texto": "Baja y toca \"Inscribir mi equipo\". Lee las reglas: BR máximo 1.0 y regla de nación." },
+  { "imagen": "paso07.jpg", "titulo": "Elige a los titulares", "texto": "Marca a los 2 jugadores de tu escuadrón que van a jugar. Puedes sumar hasta 2 suplentes." },
+  { "imagen": "paso08.jpg", "titulo": "Confirma la inscripción", "texto": "Con 2/2 seleccionados, toca \"Confirmar inscripción\". ¿Tu compañero tiene iPhone? Actívalo en \"Sumar un jugador sin la app\"." },
+  { "imagen": "paso09.jpg", "titulo": "¡Listo, estás inscrito!", "texto": "Al terminar cada partida, saca una FOTO con la cámara del celular (no captura de pantalla) como evidencia del resultado." },
+  { "imagen": "paso10.jpg", "titulo": "Únete al Discord", "texto": "Tu equipo queda inscrito y puedes gestionar suplentes. Entra al Discord: ahí van los avisos y debes estar en audio con tu equipo." }
+]

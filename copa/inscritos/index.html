@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Duplas inscritas</title>
+<link rel="stylesheet" href="../comun/copa.css?v=4">
+<style>
+.cab{position:absolute;left:80px;right:80px;top:56px;display:flex;align-items:flex-end;gap:40px}
+.cab .kick{font-weight:600;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.cab h1{font-weight:700;font-size:84px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:6px}
+.cab h1 span{color:var(--rojo)}
+.cuenta{margin-left:auto;text-align:right}
+.cuenta .v{font-weight:700;font-size:118px;line-height:.9;color:var(--blanco)}
+.cuenta .v small{font-size:52px;color:var(--tenue)}
+.cierre{text-align:right;min-width:330px}
+.cierre .v{font-weight:700;font-size:62px;line-height:1;color:var(--blanco);margin-top:4px}
+.cierre .v.cerrada{font-size:36px}
+.barra-g{position:absolute;left:80px;right:80px;top:250px;height:10px;background:rgba(255,255,255,.12)}
+.barra-g i{position:absolute;left:0;top:0;bottom:0;background:var(--rojo);transition:width .8s var(--entra)}
+.lista{position:absolute;left:80px;right:80px;top:288px;bottom:70px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:82px;gap:12px 16px;align-content:start}
+.lista.mucho{grid-auto-rows:78px;gap:8px 14px}
+.dupla{display:flex;align-items:center;gap:14px;padding:10px 16px}
+.dupla .n{font-weight:700;font-size:30px;color:var(--rojo);width:44px;flex:none;text-align:right}
+.dupla .eq{font-weight:700;font-size:28px;color:var(--blanco);text-transform:uppercase;line-height:1.02;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dupla .jg{font-size:20px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dupla>div{min-width:0}
+.dupla.nueva{animation:entra-zoom .9s var(--entra) backwards;border-color:var(--amarillo);background:rgba(255,183,3,.12)}
+@keyframes entra-zoom{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.vacio{grid-column:1/-1;font-size:40px;color:var(--tenue);padding-top:120px;text-align:center}
+.vacio b{color:var(--blanco)}
+.alerta{position:absolute;left:50%;top:420px;transform:translate(-50%,30px) scale(.96);width:1200px;padding:34px 44px;text-align:center;opacity:0;pointer-events:none;
+  background:rgba(17,17,17,.96);border:2px solid var(--amarillo);transition:opacity .4s var(--sale),transform .4s var(--sale);z-index:5}
+.alerta.ver{opacity:1;transform:translate(-50%,0);transition:opacity .6s var(--entra),transform .6s var(--entra)}
+.alerta .etiqueta{font-size:28px;padding:6px 18px;background:var(--amarillo);color:#111}
+.alerta .eq{font-weight:700;font-size:90px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:20px}
+.alerta .jg{font-size:38px;margin-top:12px}
+</style></head>
+<body>
+<div class="fondo-hud"></div><div class="fondo-img"></div>
+<div class="cab anim">
+  <div><div class="kick">Copa Dupla de Acero T3 · en vivo desde la app</div><h1>Duplas <span>inscritas</span></h1></div>
+  <div class="cierre"><div class="k" id="cierre-k">Cierre en</div><div class="v num" id="cierre">--:--:--</div></div>
+  <div class="cuenta"><div class="v num" id="cuenta">0<small>/32</small></div></div>
+</div>
+<div class="barra-g"><i id="barra" style="width:0"></i></div>
+<div class="lista" id="lista"></div>
+<div class="alerta" id="alerta"><span class="etiqueta">¡Nueva dupla!</span><div class="eq" id="al-eq"></div><div class="jg" id="al-jg"></div></div>
+<div class="legal">Evento comunitario no oficial, no afiliado a Gaijin Entertainment.</div>
+<script src="../comun/copa.js?v=4"></script>
+<script>
+fondoOpcional('fondo.jpg');
+let estado = null, datos = null, recientes = new Set();
+const nuevas = detectorNuevas(), cola = [];
+let alertando = false;
+function alertar() {
+  if (alertando || !cola.length) return;
+  const d = cola.shift(); alertando = true;
+  poner('#al-eq', d.equipo, 'textContent'); poner('#al-jg', d.jugadores.join(' · '), 'textContent');
+  $('#alerta').classList.add('ver');
+  setTimeout(() => { $('#alerta').classList.remove('ver'); setTimeout(() => { alertando = false; alertar(); }, 500); }, 6000);
+}
+function pintarLista() {
+  if (!estado) return;
+  const lista = duplasDe(estado, datos);
+  if (datos && !estado.manual?.usar) nuevas(lista).forEach((d) => { recientes.add(d.id); cola.push(d); setTimeout(() => { recientes.delete(d.id); pintarLista(); }, 12000); });
+  alertar();
+  const cupo = estado.config.cupo || 32;
+  poner('#cuenta', `${Math.min(lista.length, cupo)}<small>/${cupo}</small>`);
+  $('#barra').style.width = Math.min(100, lista.length / cupo * 100) + '%';
+  $('#lista').classList.toggle('mucho', lista.length > 24);
+  poner('#lista', lista.length ? lista.map((d, i) => `<div class="dupla hud ${recientes.has(d.id) ? 'nueva' : ''}"><div class="n num">${i + 1}</div>
+      <div><div class="eq">${esc(d.equipo)}</div><div class="jg">${jugadoresTxt(d)}</div></div></div>`).join('')
+    : `<div class="vacio">Todavía no hay duplas. <b>¡Sé la primera!</b><br>Inscríbete en War League Planner o en Discord.</div>`);
+}
+function pintar() {
+  if (!estado) return;
+  const c = pintarCierre('#cierre', estado);
+  poner('#cierre-k', c.cerrada ? 'Inscripciones' : 'Cierre en', 'textContent');
+}
+conectar((n) => { estado = n; pintarLista(); pintar(); });
+conectarTorneo(() => estado, (d) => { datos = d; pintarLista(); });
+cadaSegundo(pintar);
+</script>
+</body></html>

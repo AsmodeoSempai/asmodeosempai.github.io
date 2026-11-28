@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Gameplay (inscripciones)</title>
+<link rel="stylesheet" href="../comun/copa.css?v=4">
+<style>
+html,body{background:transparent}
+/* Insignia compacta en una esquina */
+.insignia{position:absolute;width:440px;padding:14px 20px;opacity:0;transition:opacity .5s var(--entra)}
+.insignia.ver{opacity:1}
+.insignia.arriba-derecha{right:24px;top:24px}
+.insignia.arriba-izquierda{left:24px;top:24px}
+.insignia.abajo-derecha{right:24px;bottom:24px}
+.insignia.abajo-izquierda{left:24px;bottom:24px}
+.insignia .ttl{font-weight:700;font-size:27px;text-transform:uppercase;color:var(--blanco);line-height:1.05}
+.insignia .ttl span{color:var(--rojo)}
+.insignia .lin{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;white-space:nowrap}
+.insignia .lin .k{font-size:15px}
+.insignia .reloj{font-weight:700;font-size:38px;color:var(--blanco);line-height:1}
+.insignia .reloj.cerrada{font-size:24px}
+.insignia .insc{font-weight:700;font-size:24px;color:var(--blanco)}
+.insignia .barra{height:5px;background:rgba(255,255,255,.12);position:relative;margin-top:6px}
+.insignia .barra i{position:absolute;left:0;top:0;bottom:0;background:var(--rojo);transition:width .6s var(--entra)}
+
+/* Alerta de dupla nueva: arriba al centro, angosta */
+.nueva{position:absolute;left:50%;top:22px;width:820px;padding:14px 24px;text-align:center;transform:translateX(-50%) translateY(-14px);opacity:0;pointer-events:none;
+  border:2px solid var(--amarillo);transition:opacity .4s var(--sale),transform .4s var(--sale)}
+.nueva.ver{opacity:1;transform:translateX(-50%);transition:opacity .6s var(--entra),transform .6s var(--entra)}
+.nueva .t{font-weight:700;font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--amarillo)}
+.nueva .eq{font-weight:700;font-size:40px;text-transform:uppercase;color:var(--blanco);line-height:1.05;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Aviso rotativo: centrado y pegado al borde (no tapa la mira ni el minimapa de la esquina) */
+.franja{position:absolute;left:50%;width:1180px;min-height:150px;display:flex;align-items:center;gap:22px;padding:14px 22px 18px;
+  transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;transition:opacity .45s var(--sale),transform .45s var(--sale)}
+.franja.abajo{bottom:16px}
+.franja.arriba{top:16px;transform:translateX(-50%) translateY(-30px)}
+.franja.angosta{width:960px}
+.franja.visible{opacity:1;transform:translateX(-50%);transition:opacity .7s var(--entra),transform .7s var(--entra)}
+.franja .cuerpo{flex:1;min-width:0}
+.franja h2{font-weight:700;font-size:36px;text-transform:uppercase;color:var(--blanco);margin-top:6px;line-height:1}
+.franja p{font-size:23px;margin-top:6px;line-height:1.2}
+.franja p b{color:var(--amarillo);font-weight:700}
+.franja.angosta h2{font-size:31px}.franja.angosta p{font-size:20px}
+.franja .qrs{gap:12px}
+.franja .qr{width:104px;height:104px;padding:5px}
+.franja .qrs figcaption{font-size:14px}
+.franja .qrs figcaption span{display:none}
+.franja .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+.franja .tiempo i{display:block;height:100%;background:var(--rojo);width:100%}
+.franja.visible .tiempo i{animation:vaciar var(--dur,25s) linear forwards}
+@keyframes vaciar{to{width:0}}
+</style></head>
+<body class="transparente">
+<div id="insignia" class="insignia hud arriba-derecha">
+  <div class="ttl">Copa Dupla <span>T3</span> · cierre de inscripciones</div>
+  <div class="lin"><span class="k" id="i-k">Quedan</span><span class="reloj num" id="i-reloj">--:--:--</span></div>
+  <div class="lin"><span class="k">Inscritos</span><span class="insc num" id="i-insc">0/32</span></div>
+  <div class="barra"><i id="i-barra" style="width:0"></i></div>
+</div>
+<div id="nueva" class="nueva hud"><div class="t">¡Nueva dupla inscrita!</div><div class="eq" id="n-eq"></div></div>
+<div id="franja" class="franja hud abajo">
+  <div class="cuerpo" id="franja-txt"></div>
+  <div class="qrs" id="franja-qrs"></div>
+  <div class="tiempo"><i></i></div>
+</div>
+<script src="../comun/copa.js?v=4"></script>
+<script>
+$('#franja-qrs').innerHTML = QR_DISCORD + QR_APP;
+const DURACION_AVISO = 25000, DURACION_NUEVA = 8000;
+let estado = null, datos = null;
+const cargaPagina = Date.now(), nuevas = detectorNuevas(), cola = [];
+let indice = 0, ultimoAviso = 0, avisoN = null, mostrando = false, ocultarT = null, alertando = false;
+
+function mensajes() {
+  const c = cuentaCierre(estado), hora = esc(estado.config.horaCierre || '17:00');
+  if (c.cerrada) return [
+    `<span class="etiqueta amarilla">Inscripciones cerradas</span><h2>Hoy a las 18:00: Copa Dupla de Acero T3</h2><p>2v2 de tanques + aviones · BR máximo 1.0 · <b>en vivo aquí</b></p>`,
+    `<span class="etiqueta">Premio</span><h2>1.000 Águilas Doradas para cada campeón</h2><p>Resultados en vivo en la app <b>War League Planner</b></p>`];
+  return [
+    `<span class="etiqueta">Inscripciones abiertas hasta las ${hora}</span><h2>Inscríbete en War League Planner</h2><p>Torneos → <b>Copa Dupla de Acero Temporada 3</b> → «Inscribir mi equipo». Escanea el QR.</p>`,
+    `<span class="etiqueta">Copa Dupla de Acero T3 · hoy 18:00</span><h2>2v2 · tanques + aviones · BR máximo 1.0</h2><p>Misma nación por dupla · si ganas, <b>no repites esa nación</b> en la siguiente · premio <b>1.000 Águilas Doradas</b> por campeón</p>`,
+    `<span class="etiqueta">¿Tu compañero tiene iPhone?</span><h2>Tu escuadrón puede sumar 1 jugador sin la app</h2><p>Actívalo al confirmar la inscripción · avisos en Discord: <b>${TORNEO.discord}</b></p>`];
+}
+function mostrarAviso() {
+  const lista = mensajes(), f = $('#franja');
+  clearTimeout(ocultarT);
+  poner('#franja-txt', lista[indice++ % lista.length]);
+  $('#franja-qrs').style.display = cuentaCierre(estado).cerrada ? 'none' : '';
+  ultimoAviso = Date.now(); mostrando = true;
+  f.classList.remove('visible'); void f.offsetWidth;
+  f.style.setProperty('--dur', DURACION_AVISO + 'ms'); f.classList.add('visible');
+  ocultarT = setTimeout(() => { f.classList.remove('visible'); mostrando = false; }, DURACION_AVISO);
+}
+function alertar() {
+  if (alertando || !cola.length) return;
+  const d = cola.shift(); alertando = true;
+  poner('#n-eq', d.equipo, 'textContent');
+  $('#nueva').classList.add('ver');
+  setTimeout(() => { $('#nueva').classList.remove('ver'); setTimeout(() => { alertando = false; alertar(); }, 500); }, DURACION_NUEVA);
+}
+function pintar() {
+  if (!estado) return;
+  const cfg = estado.config, esq = cfg.insigniaEsquina || 'arriba-derecha';
+  const ins = $('#insignia'), clase = `insignia hud ${esq}${cfg.insignia !== false ? ' ver' : ''}`;
+  if (ins.className !== clase) ins.className = clase;
+  const c = pintarCierre('#i-reloj', estado, 'Cerradas · hoy 18:00');
+  poner('#i-k', c.cerrada ? 'Inscripciones' : 'Quedan', 'textContent');
+  const cupo = cfg.cupo || 32, n = Math.min(cupo, numInscritos(estado, datos));
+  poner('#i-insc', `${n}/${cupo}`, 'textContent');
+  $('#i-barra').style.width = (n / cupo * 100) + '%';
+  const f = $('#franja'), pos = cfg.avisoPosicion === 'arriba' ? 'arriba' : 'abajo';
+  if (!f.classList.contains(pos)) { f.classList.remove('arriba', 'abajo'); f.classList.add(pos); }
+  f.classList.toggle('angosta', esq.startsWith(pos));
+  const proximo = ultimoAviso ? ultimoAviso + cfg.avisoCadaMin * 60000 : cargaPagina + cfg.avisoPrimeroMin * 60000;
+  if (!mostrando && Date.now() >= proximo) mostrarAviso();
+}
+conectar((nuevo) => {
+  const lanzar = avisoN !== null && nuevo.aviso.n > avisoN;
+  avisoN = nuevo.aviso.n; estado = nuevo;
+  if (lanzar) mostrarAviso();
+  pintar();
+});
+conectarTorneo(() => estado, (d) => {
+  datos = d;
+  if (estado && !estado.manual?.usar) nuevas(duplasDe(estado, datos)).forEach((x) => cola.push(x));
+  alertar(); pintar();
+});
+cadaSegundo(pintar);
+</script>
+</body></html>

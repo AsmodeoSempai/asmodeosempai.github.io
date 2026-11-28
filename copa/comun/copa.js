@@ -181,3 +181,89 @@ function poner(sel, valor, como = 'innerHTML') {
   _ultimo.set(el, firma);
   el[como] = valor;
 }
+
+// =====================================================================
+// Streams del 28–29 nov: duplas y llave desde la app, cierre, tutorial.
+// =====================================================================
+
+// Cierre de inscripciones (hora de Chile, editable en el panel).
+function cierreTs(estado) { const c = estado.config; return horaChile(c.diaCierre || 28, c.horaCierre || '17:00'); }
+function relojHMS(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${dos(Math.floor(s / 3600))}:${dos(Math.floor((s % 3600) / 60))}:${dos(s % 60)}`;
+}
+function cuentaCierre(estado, ahora = Date.now() + DESFASE) {
+  const r = cierreTs(estado) - ahora;
+  return { r, cerrada: r <= 0, urgente: r > 0 && r <= 15 * 60000, txt: relojHMS(r) };
+}
+// Pinta el reloj del cierre: solo el tiempo que queda; rojo con pulso los últimos 15 min.
+function pintarCierre(el, estado, cerradaTxt = 'Inscripciones cerradas') {
+  const c = cuentaCierre(estado);
+  el = typeof el === 'string' ? $(el) : el;
+  if (!el) return c;
+  poner(el, c.cerrada ? cerradaTxt : c.txt, 'textContent');
+  el.classList.toggle('urgente', c.urgente);
+  el.classList.toggle('cerrada', c.cerrada);
+  return c;
+}
+
+// Lista manual (plan B del panel): una dupla por línea, "Equipo: Jugador1 + Jugador2".
+function duplasManual(texto) {
+  return String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l, i) => {
+    const [eq, ...resto] = l.split(/\s*[:|]\s*|\s+-\s+/);
+    const jug = resto.join(' ').split(/\s*(?:\+|,|\/|\sy\s)\s*/).map((x) => x.trim()).filter(Boolean);
+    return { id: 'm' + i + ':' + eq, equipo: eq || '—', jugadores: jug };
+  });
+}
+// Duplas que se muestran: las de la app, o las manuales si así lo elegiste en el panel.
+function duplasDe(estado, datos) {
+  if (estado?.manual?.usar) return duplasManual(estado.manual.texto);
+  return datos?.inscritos || [];
+}
+function numInscritos(estado, datos) {
+  if (estado?.manual?.usar || datos) return duplasDe(estado, datos).length;
+  return estado?.inscritos || 0;
+}
+const jugadoresTxt = (d) => (d.jugadores && d.jugadores.length ? d.jugadores.map(esc).join(' · ') : '—');
+
+// Consulta el torneo en la app cada 10 s (solo lectura, con la clave). Si falla, se queda con el último dato.
+function conectarTorneo(getEstado, alCambiar, cada = 10000) {
+  if (!CLAVE) return;
+  let ultimo = '';
+  const tick = async () => {
+    const est = getEstado();
+    if (!est) { setTimeout(tick, 400); return; }
+    try {
+      const d = await llamar('overlay_copa_torneo', { p_tournament_id: est.config.torneoId || null });
+      document.body.classList.remove('sin-app');
+      const j = JSON.stringify(d ? { ...d, hora: 0 } : null);
+      if (j !== ultimo) { ultimo = j; alCambiar(d); }
+    } catch (e) {
+      document.body.classList.add('sin-app');
+    }
+    setTimeout(tick, cada);
+  };
+  tick();
+}
+// Devuelve las duplas nuevas desde la última vez (la primera carga no cuenta como "nueva").
+function detectorNuevas() {
+  let vistos = null;
+  return (lista) => {
+    const ids = lista.map((d) => d.id);
+    if (vistos === null) { vistos = new Set(ids); return []; }
+    const nuevas = lista.filter((d) => !vistos.has(d.id));
+    ids.forEach((i) => vistos.add(i));
+    return nuevas;
+  };
+}
+
+// Tutorial de inscripción: pasos de comun/pasos.json, avance automático calculado (sin escribir en Supabase).
+let PASOS = [];
+const pasosListos = fetch('../comun/pasos.json?v=1', { cache: 'no-store' }).then((r) => r.json()).then((p) => { PASOS = p; return p; }).catch(() => []);
+function pasoActual(estado, total = PASOS.length || 10, ahora = Date.now()) {
+  const t = estado.tuto || {}, base = Number(t.paso) || 0;
+  if (t.pausa) return ((base % total) + total) % total;
+  const ms = Math.max(3, Number(estado.config.tutoSeg) || 8) * 1000;
+  return (base + Math.max(0, Math.floor((ahora - (Number(t.desde) || ahora)) / ms))) % total;
+}
+const IPHONE_TXT = '¿Tu compañero tiene iPhone? Tu escuadrón puede sumar 1 jugador sin la app.';

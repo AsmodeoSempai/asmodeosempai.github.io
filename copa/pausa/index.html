@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Copa · Pausa</title>
-<link rel="stylesheet" href="../comun/copa.css?v=1">
+<link rel="stylesheet" href="../comun/copa.css?v=4">
 <style>
 .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:260px}
 .centro .k{font-size:22px}
@@ -18,6 +18,10 @@ h1{font-weight:700;font-size:150px;text-transform:uppercase;color:var(--blanco);
 .promo .qrs figcaption{font-size:15px}
 .promo .qrs figcaption span{display:none}
 .promo.cerrada .qrs{display:none}
+.cierre-p{margin-top:34px;display:flex;align-items:baseline;gap:18px}
+.cierre-p .k{font-size:22px}
+.cierre-p .v{font-weight:700;font-size:84px;line-height:1;color:var(--blanco)}
+.cierre-p .v.cerrada{font-size:44px}
 </style></head>
 <body>
 <div class="fondo-hud"></div><div class="fondo-img"></div>
@@ -25,6 +29,7 @@ h1{font-weight:700;font-size:150px;text-transform:uppercase;color:var(--blanco);
   <div class="k anim">Pausa táctica</div>
   <h1 class="anim anim-1">Vuelvo <span class="rojo">enseguida</span></h1>
   <div class="radar anim anim-2"><i></i></div>
+  <div class="cierre-p anim anim-3"><span class="k" id="pc-k">Cierre de inscripciones en</span><span class="v num" id="pc">--:--:--</span></div>
 </div>
 <div class="promo hud anim anim-4" id="promo">
   <div class="cuerpo">
@@ -34,13 +39,15 @@ h1{font-weight:700;font-size:150px;text-transform:uppercase;color:var(--blanco);
   </div>
   <div class="qrs" id="p-qrs"></div>
 </div>
-<script src="../comun/copa.js?v=3"></script>
+<script src="../comun/copa.js?v=4"></script>
 <script>
 $('#p-qrs').innerHTML = QR_DISCORD + QR_APP;
 fondoOpcional('fondo.jpg');
 let estado = null;
 function pintar() {
   if (!estado) return;
+  const cc = pintarCierre('#pc', estado, 'Inscripciones cerradas · hoy 18:00');
+  poner('#pc-k', cc.cerrada ? '' : 'Cierre de inscripciones en', 'textContent');
   const c = estado.config, t = calcularTorneo(estado), abierta = t.insc === 'abiertas';
   $('#promo').classList.toggle('cerrada', !abierta);
   poner('#p-et', abierta ? (t.ultimos ? `Mientras esperas · últimos ${t.libres} cupos` : 'Mientras esperas · inscríbete') : 'Mientras esperas', 'textContent');

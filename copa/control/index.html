@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control · Copa Dupla</title>
-<link rel="stylesheet" href="../comun/copa.css?v=1">
+<link rel="stylesheet" href="../comun/copa.css?v=4">
 <style>
 html,body{width:auto;height:auto;min-height:100%;overflow:auto}
 body{font-size:16px;padding:0 0 20px;background:#151515}
@@ -43,8 +43,40 @@ label input,label select{margin-top:3px}
   <div class="s num" id="r-s">Conectando…</div>
 </div>
 
+<div id="sin-app">Sin conexión con la app: se muestra el último dato</div>
 <div class="sec">
-  <h2>Inscritos <span id="insc-estado"></span></h2>
+  <h2>Cierre de inscripciones <span id="cierre-hora">17:00</span></h2>
+  <div class="grande num" id="cierre">--:--:--</div>
+  <div class="nota">La hora del cierre se cambia abajo, en «Datos del torneo».</div>
+</div>
+
+<div class="sec">
+  <h2>Duplas desde la app <span id="app-estado">…</span></h2>
+  <div class="grande num" id="app-n">– <small>/ 32</small></div>
+  <div class="nota" id="app-ultima"></div>
+  <label>Id del torneo (vacío = buscar «Copa Dupla de Acero Temporada 3»)
+    <input id="torneo-id" type="text" maxlength="36" placeholder="automático" spellcheck="false"></label>
+  <div class="fila"><button id="guardar-torneo">Guardar id</button></div>
+</div>
+
+<div class="sec">
+  <h2>Tutorial «Inscribirse» <span id="tuto-txt">1 / 10</span></h2>
+  <div class="fila"><button id="tuto-atras">◀ Anterior</button><button id="tuto-pausa">Pausa</button><button class="rojo" id="tuto-sig">Siguiente ▶</button></div>
+  <div class="fila" id="tuto-pasos" style="gap:4px"></div>
+  <div class="dos"><label>Segundos por paso<input type="number" min="3" max="60" data-cfg="tutoSeg"></label><div></div></div>
+</div>
+
+<div class="sec">
+  <h2>Plan B: duplas a mano</h2>
+  <label class="check"><input type="checkbox" id="manual-usar"> Usar esta lista en vez de la app</label>
+  <label>Una dupla por línea: <b>Equipo: Jugador1 + Jugador2</b>
+    <textarea id="manual-txt" rows="5" spellcheck="false" style="font:600 15px var(--fuente);color:var(--blanco);background:#0d0d0d;border:1px solid #3a3a3a;padding:8px;width:100%;margin-top:3px;resize:vertical"></textarea></label>
+  <div class="fila"><button id="guardar-manual">Guardar lista</button></div>
+  <div class="nota">Lo que escribes no se borra hasta que pulses Guardar.</div>
+</div>
+
+<div class="sec">
+  <h2>Contador a mano (escenas antiguas) <span id="insc-estado"></span></h2>
   <div class="grande num" id="insc">0 <small>/ 32</small></div>
   <div class="fila"><button id="menos">−1</button><button class="rojo" id="mas">+1</button></div>
   <div class="fila">
@@ -113,7 +145,7 @@ label input,label select{margin-top:3px}
 </div>
 <div id="toast"></div>
 
-<script src="../comun/copa.js?v=3"></script>
+<script src="../comun/copa.js?v=4"></script>
 <script>
 let estado = null;
 function toast(txt, error) {
@@ -128,7 +160,8 @@ async function accion(datos, msg) {
     ultimaAccion = Date.now();
     pintar();
     if (msg) toast(msg);
-  } catch (e) { toast(e.claveMala ? 'La clave del link no es válida' : 'No se pudo: ' + e.message, true); }
+    return true;
+  } catch (e) { toast(e.claveMala ? 'La clave del link no es válida' : 'No se pudo: ' + e.message, true); return false; }
 }
 
 function pintar() {
@@ -166,8 +199,53 @@ document.querySelectorAll('[data-cfg]').forEach((el) => el.addEventListener('cha
   if (el.type !== 'checkbox') el.blur();
 }));
 
+// ---------- Stream de hoy ----------
+let datos = null, appHora = 0;
+const sucio = { torneo: false, manual: false };
+$('#torneo-id').addEventListener('input', () => { sucio.torneo = true; });
+$('#manual-txt').addEventListener('input', () => { sucio.manual = true; });
+$('#manual-usar').addEventListener('change', () => { sucio.manual = true; });
+$('#guardar-torneo').addEventListener('click', async () => {
+  const v = $('#torneo-id').value.trim();
+  if (v && !/^[0-9a-fA-F-]{36}$/.test(v)) return toast('El id no es válido', true);
+  if (await accion({ tipo: 'config', valores: { torneoId: v } }, 'Id guardado'))
+  sucio.torneo = false;
+});
+$('#guardar-manual').addEventListener('click', async () => {
+  if (await accion({ tipo: 'manual', valores: { usar: $('#manual-usar').checked, texto: $('#manual-txt').value } }, 'Lista guardada'))
+  sucio.manual = false;
+});
+$('#tuto-atras').addEventListener('click', () => accion({ tipo: 'tuto', paso: -1, total: PASOS.length || 10 }));
+$('#tuto-sig').addEventListener('click', () => accion({ tipo: 'tuto', paso: 1, total: PASOS.length || 10 }));
+$('#tuto-pausa').addEventListener('click', () => accion({ tipo: 'tuto', pausa: !estado.tuto?.pausa, total: PASOS.length || 10 }));
+$('#tuto-pasos').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-paso]'); if (b) accion({ tipo: 'tuto', valor: Number(b.dataset.paso), total: PASOS.length || 10 });
+});
+function pintarHoy() {
+  if (!estado) return;
+  const c = pintarCierre('#cierre', estado, 'Cerradas');
+  poner('#cierre-hora', `${estado.config.horaCierre} · sáb ${estado.config.diaCierre || 28}`, 'textContent');
+  const cupo = estado.config.cupo || 32, manual = !!estado.manual?.usar;
+  poner('#app-n', `${numInscritos(estado, datos)} <small>/ ${cupo}${manual ? ' · lista manual' : ''}</small>`);
+  const sinApp = document.body.classList.contains('sin-app');
+  poner('#app-estado', sinApp ? 'Sin conexión' : datos ? 'Conectada' : 'Buscando…', 'textContent');
+  poner('#app-ultima', datos ? `${datos.torneo.nombre} · ${datos.torneo.estado}`
+    : 'No se encontró el torneo: revisa el id o usa la lista manual.', 'textContent');
+  if (!sucio.torneo && document.activeElement !== $('#torneo-id')) $('#torneo-id').value = estado.config.torneoId || '';
+  if (!sucio.manual && document.activeElement !== $('#manual-txt')) {
+    $('#manual-txt').value = estado.manual?.texto || '';
+    $('#manual-usar').checked = !!estado.manual?.usar;
+  }
+  const total = PASOS.length || 10, p = pasoActual(estado, total);
+  poner('#tuto-txt', `${p + 1} / ${total}${estado.tuto?.pausa ? ' · en pausa' : ''}`, 'textContent');
+  poner('#tuto-pausa', estado.tuto?.pausa ? 'Seguir' : 'Pausa', 'textContent');
+  poner('#tuto-pasos', Array.from({ length: total }, (_, i) => `<button data-paso="${i}" style="padding:7px 0;font-size:14px;${i === p ? 'border-color:var(--amarillo);color:#fff' : ''}">${i + 1}</button>`).join(''));
+}
+conectarTorneo(() => estado, (d) => { datos = d; appHora = Date.now(); pintarHoy(); });
+
+
 // Una consulta que salió antes de tu último clic puede traer datos viejos: se ignora.
-conectar((n) => { if (Date.now() - ultimaAccion < 1500) return; estado = n; pintar(); });
-setInterval(pintar, 1000);
+conectar((n) => { if (Date.now() - ultimaAccion < 1500) return; estado = n; pintar(); pintarHoy(); });
+setInterval(() => { pintar(); pintarHoy(); }, 1000);
 </script>
 </body></html>
