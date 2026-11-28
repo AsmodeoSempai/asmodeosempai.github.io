@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Empezando (torneo)</title>
+<link rel="stylesheet" href="../comun/copa.css?v=5">
+<style>
+.centro{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.centro .k{font-size:24px;color:var(--amarillo)}
+h1{font-weight:700;font-size:104px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:12px}
+h1 span{color:var(--rojo)}
+.dia{font-weight:700;font-size:44px;text-transform:uppercase;color:var(--amarillo);margin-top:14px;letter-spacing:.04em}
+.linea-roja{width:560px;margin-top:22px}
+.reloj{font-weight:700;font-size:200px;color:var(--blanco);line-height:1;margin-top:20px}
+.reloj.cero{color:var(--amarillo);font-size:130px;margin-top:50px}
+.datos{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);width:1500px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.datos .hud{padding:20px 26px}
+.datos .v{font-weight:700;font-size:44px;color:var(--blanco);line-height:1.05;margin-top:6px}
+.datos .v b{color:var(--amarillo)}
+</style></head>
+<body>
+<div class="fondo-hud"></div><div class="fondo-img"></div>
+<div class="centro">
+  <div class="k anim"><span class="pulso"></span>En vivo · War League Planner</div>
+  <h1 class="anim anim-1">Copa Dupla de Acero <span>T3</span></h1>
+  <div class="dia anim anim-2" id="dia">Día 1</div>
+  <div class="linea-roja anim anim-2"></div>
+  <div class="reloj num anim anim-3" id="reloj">--:--:--</div>
+</div>
+<div class="datos anim anim-4">
+  <div class="hud"><div class="k">Duplas</div><div class="v num" id="duplas">–</div></div>
+  <div class="hud"><div class="k">Formato</div><div class="v">2v2 · BR máx. 1.0 · <b>Bo3</b></div></div>
+  <div class="hud"><div class="k">Premio</div><div class="v"><b>1.000 Águilas Doradas</b> por campeón</div></div>
+</div>
+<div class="legal">Evento comunitario no oficial, no afiliado a Gaijin Entertainment.</div>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
+<script>
+fondoOpcional('fondo.jpg');
+let estado = null, datos = null;
+function pintar() {
+  if (!estado) return;
+  const d2 = Number(estado.config.dia) === 2;
+  poner('#dia', d2 ? 'Día 2 · Semifinales y gran final' : 'Día 1', 'textContent');
+  const falta = inicioDia(estado) - (Date.now() + DESFASE), r = $('#reloj');
+  poner(r, falta > 0 ? relojHMS(falta) : '¡Comenzamos!', 'textContent');
+  r.classList.toggle('cero', falta <= 0);
+  const n = numInscritos(estado, datos);
+  poner('#duplas', `${n} dupla${n === 1 ? '' : 's'}`, 'textContent');
+}
+conectar((n) => { estado = n; pintar(); });
+conectarTorneo(() => estado, (d) => { datos = d; pintar(); });
+cadaSegundo(pintar);
+</script>
+</body></html>

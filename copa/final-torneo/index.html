@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Final del día</title>
+<link rel="stylesheet" href="../comun/copa.css?v=5">
+<style>
+.arriba{position:absolute;left:90px;right:90px;top:70px}
+.arriba .kick{font-weight:600;font-size:26px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.arriba h1{font-weight:700;font-size:104px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:8px}
+.arriba h1 span{color:var(--rojo)}
+.siguen{position:absolute;left:90px;right:90px;top:330px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-content:start}
+.siguen .hud{padding:14px 18px;font-weight:700;font-size:32px;text-transform:uppercase;color:var(--blanco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.siguen.pocos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.siguen.pocos .hud{font-size:48px;padding:22px 28px}
+.siguen.muchos{gap:8px 12px}
+.siguen.muchos .hud{font-size:23px;padding:7px 14px}
+.vacio{grid-column:1/-1;font-size:40px;color:var(--tenue)}
+.cita{position:absolute;left:90px;right:90px;bottom:80px;padding:24px 32px;display:flex;align-items:center;gap:30px}
+.cita h2{font-weight:700;font-size:60px;line-height:1;text-transform:uppercase;color:var(--blanco)}
+.cita h2 span{color:var(--rojo)}
+.cita p{font-size:28px;margin-top:8px}
+.cita p b{color:var(--amarillo)}
+.camp{position:absolute;left:90px;right:90px;top:330px;text-align:center}
+.camp .equipo{font-weight:700;font-size:120px;line-height:1;text-transform:uppercase;color:var(--amarillo)}
+.camp .jug{font-weight:700;font-size:46px;color:var(--blanco);margin-top:20px}
+</style></head>
+<body>
+<div class="fondo-hud"></div><div class="fondo-img"></div>
+<div class="arriba anim"><div class="kick" id="kick">Fin del día 1</div><h1 id="titulo">Siguen <span>en carrera</span></h1></div>
+<div id="cuerpo" class="anim anim-2"></div>
+<div class="cita hud anim anim-3"><div><h2 id="cita-h"></h2><p id="cita-p"></p></div></div>
+<div class="legal">Evento comunitario no oficial, no afiliado a Gaijin Entertainment.</div>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
+<script>
+fondoOpcional('fondo.jpg');
+let estado = null, datos = null;
+function pintar() {
+  if (!estado) return;
+  if (Number(estado.config.dia) === 2) {
+    const c = campeones(estado, datos);
+    poner('#kick', 'Copa Dupla de Acero · Temporada 3', 'textContent');
+    poner('#titulo', 'Gracias por <span>acompañarnos</span>');
+    poner('#cuerpo', c ? `<div class="camp"><div class="k">Campeones</div><div class="equipo">${esc(c.equipo)}</div><div class="jug">${c.jugadores.map(esc).join(' · ')}</div></div>` : '');
+    poner('#cita-h', 'Nos vemos en la <span>próxima Copa</span>');
+    poner('#cita-p', 'Resultados y próximos torneos en la app <b>War League Planner</b> · Discord: <b>discord.gg/eChkZZNhk</b>');
+    return;
+  }
+  const a = analizarLlave(datos?.llave);
+  const ids = a ? a.siguen : [];
+  poner('#kick', 'Fin del día 1 · Copa Dupla de Acero T3', 'textContent');
+  poner('#titulo', 'Siguen <span>en carrera</span>');
+  poner('#cuerpo', `<div class="siguen ${ids.length && ids.length <= 4 ? 'pocos' : ids.length > 16 ? 'muchos' : ''}">${ids.length ? ids.map((id) => `<div class="hud">${esc(a.nombre.get(id))}</div>`).join('') : '<div class="vacio">La llave aparece cuando se haga el sorteo en la app.</div>'}</div>`);
+  poner('#cita-h', 'Mañana <span>18:00</span> (Chile): semifinales y gran final');
+  poner('#cita-p', 'Aquí en vivo · premio <b>1.000 Águilas Doradas</b> para cada campeón');
+}
+conectar((n) => { estado = n; pintar(); });
+conectarTorneo(() => estado, (d) => { datos = d; pintar(); });
+</script>
+</body></html>

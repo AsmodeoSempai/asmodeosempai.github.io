@@ -72,3 +72,37 @@ html.captura *,html.captura *:before,html.captura *:after{animation-duration:0s!
 .cerrada-txt,.cerrada{color:var(--amarillo)}
 body.control.sin-app #sin-app{display:block}
 #sin-app{display:none;font:700 14px var(--fuente);color:#111;background:var(--amarillo);padding:6px 10px;text-align:center}
+
+/* Llave (stream 2) */
+.llave{position:absolute;inset:0}
+.llave-svg{position:absolute;left:0;top:0;pointer-events:none}
+.llave-svg path{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2}
+.llave-svg path.adv{stroke:var(--amarillo);stroke-width:2.5}
+.rlabel{position:absolute;text-align:center;font-weight:700;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.rlabel.activa{color:var(--amarillo)}
+.rlabel.activa:after{content:"";display:block;width:60px;height:3px;background:var(--rojo);margin:6px auto 0}
+.llave-card{position:absolute;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--linea)}
+.llave-card.vivo{border:2px solid var(--rojo);box-shadow:0 0 18px rgba(214,40,40,.35)}
+.llave-card.final{border:2px solid var(--amarillo)}
+.llave-card .lado{flex:1;display:flex;align-items:center;min-height:0;padding:0 0 0 10px;font-weight:700;color:var(--texto);text-transform:uppercase}
+.llave-card .lado+.lado{border-top:1px solid var(--linea)}
+.llave-card .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.llave-card .nm.tbd{color:var(--tenue);font-weight:600;text-transform:none}
+.llave-card .sc{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06)}
+.llave-card .lado.gana{color:var(--blanco)}
+.llave-card .lado.gana .sc{background:var(--rojo);color:#fff}
+.llave-card.final .lado.gana .sc{background:var(--amarillo);color:#111}
+.llave-card .lado.pierde{color:#6f6f6f}
+.llave-champ{position:absolute;text-align:center}
+.llave-champ .k{color:var(--amarillo)}
+.llave-champ .who{font-weight:700;font-size:40px;color:var(--amarillo);text-transform:uppercase;line-height:1.05}
+.llave-msg{position:absolute;left:0;right:0;top:460px;text-align:center;font-size:44px;color:var(--tenue)}
+
+/* Franja inferior del torneo */
+.franja-baja{position:absolute;left:50%;bottom:18px;width:1240px;height:62px;display:flex;align-items:center;gap:18px;padding:0 22px;
+  transform:translateX(-50%) translateY(20px);opacity:0;transition:opacity .4s var(--sale),transform .4s var(--sale);z-index:4}
+.franja-baja.ver{opacity:1;transform:translateX(-50%);transition:opacity .6s var(--entra),transform .6s var(--entra)}
+.franja-baja .etiqueta{flex:none;font-size:17px}
+.franja-baja .txt{flex:1;min-width:0;font-weight:600;font-size:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.franja-baja .txt b{color:var(--amarillo);font-weight:700}
+.franja-baja .txt.entra{animation:entra-abajo .6s var(--entra) backwards}

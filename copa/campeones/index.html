@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Campeones</title>
+<link rel="stylesheet" href="../comun/copa.css?v=5">
+<style>
+.trofeo{position:absolute;inset:0;background:var(--fondo) center/cover no-repeat}
+.trofeo:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(17,17,17,.35),rgba(17,17,17,.9) 75%)}
+.centro{position:absolute;left:80px;right:80px;top:150px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.kick{font-weight:600;font-size:30px;letter-spacing:.24em;text-transform:uppercase;color:var(--amarillo)}
+h1{font-weight:700;font-size:150px;line-height:.95;text-transform:uppercase;color:var(--blanco);margin-top:14px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.linea-roja{width:700px;margin-top:26px}
+.equipo{font-weight:700;font-size:118px;line-height:1;text-transform:uppercase;color:var(--amarillo);margin-top:40px;text-shadow:0 0 40px rgba(255,183,3,.35);max-width:1700px;overflow-wrap:anywhere}
+.equipo.largo{font-size:84px}
+.jug{display:flex;gap:30px;margin-top:34px}
+.jug span{font-weight:700;font-size:46px;color:var(--blanco);padding:10px 30px;background:rgba(17,17,17,.75);border:1px solid var(--linea)}
+.premio{margin-top:44px;font-weight:700;font-size:40px;text-transform:uppercase;color:var(--blanco)}
+.premio b{color:var(--amarillo)}
+.esperando{font-size:46px;color:var(--tenue);margin-top:60px}
+.entra-1{animation:campeon 1.1s var(--entra) .2s backwards}
+.entra-2{animation:campeon 1.1s var(--entra) .7s backwards}
+.entra-3{animation:entra-abajo .9s var(--entra) 1.2s backwards}
+@keyframes campeon{from{opacity:0;transform:scale(.8);letter-spacing:.3em}to{opacity:1;transform:none}}
+</style></head>
+<body>
+<div class="trofeo" id="trofeo"></div>
+<div class="centro" id="centro"></div>
+<div class="legal">Evento comunitario no oficial, no afiliado a Gaijin Entertainment.</div>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
+<script>
+const im = new Image(); im.onload = () => { $('#trofeo').style.backgroundImage = 'url(../comun/img/trofeo.jpg)'; }; im.src = '../comun/img/trofeo.jpg';
+let estado = null, datos = null;
+function pintar() {
+  if (!estado) return;
+  const c = campeones(estado, datos);
+  poner('#centro', c ? `<div class="kick entra-1">Copa Dupla de Acero · Temporada 3</div>
+      <h1 class="entra-1">Campeones</h1><div class="linea-roja entra-2"></div>
+      <div class="equipo entra-2 ${c.equipo.length > 16 ? 'largo' : ''}">${esc(c.equipo)}</div>
+      <div class="jug entra-3">${c.jugadores.map((j) => `<span>${esc(j)}</span>`).join('')}</div>
+      <div class="premio entra-3"><b>1.000 Águilas Doradas</b> para cada campeón</div>`
+    : `<div class="kick">Copa Dupla de Acero · Temporada 3</div><h1>Campeones</h1><div class="linea-roja"></div><div class="esperando">Se definen en la gran final.</div>`);
+}
+conectar((n) => { estado = n; pintar(); });
+conectarTorneo(() => estado, (d) => { datos = d; pintar(); });
+</script>
+</body></html>

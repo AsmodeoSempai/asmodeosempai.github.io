@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Partida</title>
+<link rel="stylesheet" href="../comun/copa.css?v=5">
+<style>
+html,body{background:transparent}
+.marcador{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:1000px;opacity:0;transition:opacity .5s var(--entra)}
+.marcador.ver{opacity:1}
+.fila{display:grid;grid-template-columns:1fr 70px 26px 70px 1fr;align-items:stretch;height:66px}
+.eq{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border:1px solid var(--linea);min-width:0}
+.eq.a{justify-content:flex-end;border-right:0}
+.eq.b{border-left:0}
+.eq .nm{font-weight:700;font-size:31px;color:var(--blanco);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pts{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:44px;color:#fff;background:var(--rojo)}
+.pts.lider{background:var(--amarillo);color:#111}
+.pts.flash{animation:flash 1s var(--entra)}
+@keyframes flash{0%{transform:scale(1.25)}100%{transform:none}}
+.guion{display:flex;align-items:center;justify-content:center;background:var(--panel);font-weight:700;color:var(--tenue);font-size:26px}
+.sub{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:4px;align-items:start}
+.nac{font-weight:700;font-size:19px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;background:rgba(17,17,17,.82);color:var(--texto);justify-self:end;max-width:100%}
+.nac.b{justify-self:start}
+.nac .tag{color:var(--amarillo)}
+.nac .lock{display:block;color:#FF8A8A;font-size:17px;letter-spacing:.02em;text-transform:none}
+.ronda{font-weight:700;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#111;background:var(--amarillo);padding:4px 14px;white-space:nowrap}
+</style></head>
+<body class="transparente">
+<div class="marcador" id="marcador">
+  <div class="fila">
+    <div class="eq a hud"><span class="nm" id="a"></span></div>
+    <div class="pts num" id="ma">0</div><div class="guion">-</div><div class="pts num" id="mb">0</div>
+    <div class="eq b hud"><span class="nm" id="b"></span></div>
+  </div>
+  <div class="sub">
+    <div class="nac" id="na"></div>
+    <div class="ronda" id="ronda"></div>
+    <div class="nac b" id="nb"></div>
+  </div>
+</div>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
+<script>
+let estado = null, previo = '';
+function nacHtml(actual, bloq) {
+  if (!actual && !bloq) return '';
+  return `${actual ? `<span class="tag">Nación:</span> ${esc(nacion(actual))}` : ''}${bloq ? `<span class="lock">🔒 no puede usar ${esc(nacion(bloq))}</span>` : ''}`;
+}
+function pintar() {
+  if (!estado) return;
+  const s = estado.serie || {};
+  $('#marcador').classList.toggle('ver', !!(s.a || s.b));
+  poner('#a', s.a || 'Equipo A', 'textContent'); poner('#b', s.b || 'Equipo B', 'textContent');
+  poner('#ma', String(s.ma || 0), 'textContent'); poner('#mb', String(s.mb || 0), 'textContent');
+  const firma = `${s.ma}-${s.mb}`;
+  if (previo && previo !== firma) ['#ma', '#mb'].forEach((x) => { const e = $(x); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); });
+  previo = firma;
+  const gana = Math.ceil((s.bo || 3) / 2);
+  $('#ma').classList.toggle('lider', (s.ma || 0) >= gana); $('#mb').classList.toggle('lider', (s.mb || 0) >= gana);
+  poner('#ronda', `${s.ronda ? esc(s.ronda) + ' · ' : ''}Bo${s.bo || 3}${(s.ma || 0) >= gana || (s.mb || 0) >= gana ? ' · terminada' : ''}`);
+  const na = nacHtml(s.na, s.bloqA), nb = nacHtml(s.nb, s.bloqB);
+  poner('#na', na); poner('#nb', nb);
+  $('#na').style.visibility = na ? '' : 'hidden'; $('#nb').style.visibility = nb ? '' : 'hidden';
+}
+conectar((n) => { estado = n; pintar(); });
+iniciarFranja(() => estado);
+</script>
+</body></html>

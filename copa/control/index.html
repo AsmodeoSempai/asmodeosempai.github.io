@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control · Copa Dupla</title>
-<link rel="stylesheet" href="../comun/copa.css?v=4">
+<link rel="stylesheet" href="../comun/copa.css?v=5">
 <style>
 html,body{width:auto;height:auto;min-height:100%;overflow:auto}
 body{font-size:16px;padding:0 0 20px;background:#151515}
@@ -75,6 +75,48 @@ label input,label select{margin-top:3px}
   <div class="nota">Lo que escribes no se borra hasta que pulses Guardar.</div>
 </div>
 
+<div class="sec" style="border-top:3px solid var(--rojo)">
+  <h2>Stream 2 · torneo <span id="t-ronda"></span></h2>
+  <div class="dos">
+    <label>Día<select data-cfg="dia"><option value="1">Día 1 (sábado)</option><option value="2">Día 2 · semis y final</option></select></label>
+    <label class="check" style="margin-top:26px"><input type="checkbox" data-cfg="franja"> Franja inferior</label>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>Serie en curso <span id="s-res"></span></h2>
+  <label>Elegir de la app<select id="s-match"><option value="">— Escribir a mano —</option></select></label>
+  <div class="dos">
+    <label>Equipo A<input id="s-a" type="text" maxlength="40"></label>
+    <label>Equipo B<input id="s-b" type="text" maxlength="40"></label>
+  </div>
+  <div class="dos">
+    <label>Ronda<input id="s-ronda" type="text" maxlength="40" placeholder="Ej.: Cuartos de final"></label>
+    <label>Serie<select id="s-bo"><option value="3">Bo3</option><option value="5">Bo5 (final)</option><option value="1">Bo1</option></select></label>
+  </div>
+  <div class="fila"><button id="s-aplicar" class="rojo">Aplicar nombres y ronda</button></div>
+  <div class="dos" style="margin-top:6px">
+    <div><div class="grande num" id="s-ma" style="text-align:center">0</div><div class="fila"><button data-m="ma" data-d="-1">−1</button><button data-m="ma" data-d="1">+1</button></div></div>
+    <div><div class="grande num" id="s-mb" style="text-align:center">0</div><div class="fila"><button data-m="mb" data-d="-1">−1</button><button data-m="mb" data-d="1">+1</button></div></div>
+  </div>
+  <div class="dos">
+    <label>Nación A<select id="s-na" class="s-nac"></select></label>
+    <label>Nación B<select id="s-nb" class="s-nac"></select></label>
+  </div>
+  <div class="nota" id="s-bloq"></div>
+  <div class="fila"><button class="amarillo" id="s-gana-a" style="background:var(--amarillo);color:#111">Ganó A</button><button class="amarillo" id="s-gana-b" style="background:var(--amarillo);color:#111">Ganó B</button></div>
+  <div class="fila"><button id="s-reiniciar">Reiniciar serie</button></div>
+  <div class="nota">«Ganó» suma el punto y bloquea la nación del ganador solo para la partida siguiente.</div>
+</div>
+
+<div class="sec">
+  <h2>Campeones</h2>
+  <div class="nota">Vacío = se toma el ganador de la final en la app.</div>
+  <label>Equipo<input id="c-eq" type="text" maxlength="40"></label>
+  <div class="dos"><label>Jugador 1<input id="c-j1" type="text" maxlength="40"></label><label>Jugador 2<input id="c-j2" type="text" maxlength="40"></label></div>
+  <div class="fila"><button id="c-guardar">Guardar campeones</button></div>
+</div>
+
 <div class="sec">
   <h2>Contador a mano (escenas antiguas) <span id="insc-estado"></span></h2>
   <div class="grande num" id="insc">0 <small>/ 32</small></div>
@@ -145,7 +187,8 @@ label input,label select{margin-top:3px}
 </div>
 <div id="toast"></div>
 
-<script src="../comun/copa.js?v=4"></script>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
 <script>
 let estado = null;
 function toast(txt, error) {
@@ -241,7 +284,72 @@ function pintarHoy() {
   poner('#tuto-pausa', estado.tuto?.pausa ? 'Seguir' : 'Pausa', 'textContent');
   poner('#tuto-pasos', Array.from({ length: total }, (_, i) => `<button data-paso="${i}" style="padding:7px 0;font-size:14px;${i === p ? 'border-color:var(--amarillo);color:#fff' : ''}">${i + 1}</button>`).join(''));
 }
-conectarTorneo(() => estado, (d) => { datos = d; appHora = Date.now(); pintarHoy(); });
+// ---------- Stream 2: serie y campeones ----------
+document.querySelectorAll('.s-nac').forEach((s) => { s.innerHTML = '<option value="">—</option>' + Object.entries(NACIONES).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); });
+const sucioS = new Set();
+['#s-a', '#s-b', '#s-ronda', '#s-bo', '#c-eq', '#c-j1', '#c-j2'].forEach((id) => $(id).addEventListener('input', () => sucioS.add(id)));
+$('#s-bo').addEventListener('change', () => sucioS.add('#s-bo'));
+const serie = () => ({ matchId: '', a: '', b: '', ronda: '', bo: 3, ma: 0, mb: 0, na: '', nb: '', bloqA: '', bloqB: '', ...(estado?.serie || {}) });
+async function enviarSerie(cambios, msg) { return accion({ tipo: 'serie', valores: { ...serie(), ...cambios } }, msg); }
+function partidosApp() {
+  const a = analizarLlave(datos?.llave); if (!a) return [];
+  const out = [];
+  a.rounds.forEach((rd, ri) => rd.forEach((s) => { if (s.match) out.push({ m: s.match, ronda: rondaTxt(ri + 1, a.R), final: ri + 1 === a.R, hecho: !!s.winner }); }));
+  return out.sort((x, y) => Number(x.hecho) - Number(y.hecho));
+}
+$('#s-match').addEventListener('change', async () => {
+  const p = partidosApp().find((x) => x.m.id === $('#s-match').value);
+  if (!p) return;
+  if (await enviarSerie({ matchId: p.m.id, a: p.m.name_a, b: p.m.name_b, ronda: p.ronda, bo: p.final ? 5 : 3, ma: p.m.score_a || 0, mb: p.m.score_b || 0, na: '', nb: '', bloqA: '', bloqB: '' }, 'Serie elegida'))
+    ['#s-a', '#s-b', '#s-ronda', '#s-bo'].forEach((x) => sucioS.delete(x));
+});
+$('#s-aplicar').addEventListener('click', async () => {
+  if (await enviarSerie({ a: $('#s-a').value, b: $('#s-b').value, ronda: $('#s-ronda').value, bo: Number($('#s-bo').value) }, 'Serie actualizada'))
+    ['#s-a', '#s-b', '#s-ronda', '#s-bo'].forEach((x) => sucioS.delete(x));
+});
+document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+  const s = serie(), k = b.dataset.m; enviarSerie({ [k]: Math.max(0, Math.min(9, (s[k] || 0) + Number(b.dataset.d))) });
+}));
+$('#s-na').addEventListener('change', () => enviarSerie({ na: $('#s-na').value }));
+$('#s-nb').addEventListener('change', () => enviarSerie({ nb: $('#s-nb').value }));
+function gano(lado) {
+  const s = serie();
+  // El ganador no puede repetir su nación en la partida siguiente; el bloqueo anterior se libera.
+  const cambios = lado === 'a' ? { ma: s.ma + 1, bloqA: s.na, bloqB: '', na: '' } : { mb: s.mb + 1, bloqB: s.nb, bloqA: '', nb: '' };
+  enviarSerie(cambios, `Punto para ${lado === 'a' ? (s.a || 'A') : (s.b || 'B')}`);
+}
+$('#s-gana-a').addEventListener('click', () => gano('a'));
+$('#s-gana-b').addEventListener('click', () => gano('b'));
+conConfirmacionS($('#s-reiniciar'), () => enviarSerie({ ma: 0, mb: 0, na: '', nb: '', bloqA: '', bloqB: '' }, 'Serie reiniciada'));
+function conConfirmacionS(btn, fn) {
+  const t0 = btn.textContent;
+  btn.addEventListener('click', () => {
+    if (btn.dataset.ok) { delete btn.dataset.ok; btn.textContent = t0; btn.classList.remove('confirmar'); fn(); return; }
+    btn.dataset.ok = 1; btn.textContent = '¿Seguro? Toca otra vez'; btn.classList.add('confirmar');
+    setTimeout(() => { delete btn.dataset.ok; btn.textContent = t0; btn.classList.remove('confirmar'); }, 3000);
+  });
+}
+$('#c-guardar').addEventListener('click', async () => {
+  if (await accion({ tipo: 'campeones', valores: { equipo: $('#c-eq').value, j1: $('#c-j1').value, j2: $('#c-j2').value } }, 'Campeones guardados'))
+    ['#c-eq', '#c-j1', '#c-j2'].forEach((x) => sucioS.delete(x));
+});
+function pintarTorneo() {
+  if (!estado) return;
+  const s = serie(), a = analizarLlave(datos?.llave);
+  poner('#t-ronda', a ? (a.campeon ? 'Terminado' : rondaTxt(a.enCurso, a.R)) : 'sin sorteo', 'textContent');
+  poner('#s-res', s.a || s.b ? `${s.ma}-${s.mb}` : '', 'textContent');
+  poner('#s-ma', String(s.ma), 'textContent'); poner('#s-mb', String(s.mb), 'textContent');
+  const ps = partidosApp();
+  poner('#s-match', '<option value="">— Escribir a mano —</option>' + ps.map((p) => `<option value="${p.m.id}">${p.hecho ? '✓ ' : ''}${esc(p.ronda)}: ${esc(p.m.name_a)} vs ${esc(p.m.name_b)}</option>`).join(''));
+  if (document.activeElement !== $('#s-match')) $('#s-match').value = ps.some((p) => p.m.id === s.matchId) ? s.matchId : '';
+  const vals = { '#s-a': s.a, '#s-b': s.b, '#s-ronda': s.ronda, '#s-bo': String(s.bo), '#c-eq': estado.campeones?.equipo, '#c-j1': estado.campeones?.j1, '#c-j2': estado.campeones?.j2 };
+  for (const [id, v] of Object.entries(vals)) if (!sucioS.has(id) && document.activeElement !== $(id)) $(id).value = v ?? '';
+  if (document.activeElement !== $('#s-na')) $('#s-na').value = s.na; if (document.activeElement !== $('#s-nb')) $('#s-nb').value = s.nb;
+  poner('#s-bloq', [s.bloqA && `🔒 ${s.a || 'A'} no puede usar ${nacion(s.bloqA)}`, s.bloqB && `🔒 ${s.b || 'B'} no puede usar ${nacion(s.bloqB)}`].filter(Boolean).join(' · ') || 'Sin naciones bloqueadas.', 'textContent');
+}
+setInterval(pintarTorneo, 1000);
+
+conectarTorneo(() => estado, (d) => { datos = d; appHora = Date.now(); pintarHoy(); pintarTorneo(); });
 
 
 // Una consulta que salió antes de tu último clic puede traer datos viejos: se ignora.

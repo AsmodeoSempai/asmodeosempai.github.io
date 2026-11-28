@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Copa · Entre partidas</title>
+<link rel="stylesheet" href="../comun/copa.css?v=5">
+<style>
+.cab{position:absolute;left:0;right:0;top:46px;text-align:center}
+.cab .k{font-size:24px;color:var(--amarillo)}
+.vs{position:absolute;left:100px;right:100px;top:100px;display:grid;grid-template-columns:1fr 160px 1fr;align-items:center}
+.vs .eq{font-weight:700;font-size:78px;line-height:1;text-transform:uppercase;color:var(--blanco);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs .eq.a{text-align:right}
+.vs .x{text-align:center;font-weight:700;font-size:64px;color:var(--rojo)}
+.ronda{position:absolute;left:0;right:0;top:200px;text-align:center}
+.ronda span{display:inline-block;font-weight:700;font-size:26px;letter-spacing:.14em;text-transform:uppercase;background:var(--amarillo);color:#111;padding:6px 20px}
+.mini{position:absolute;left:0;top:300px;width:1920px;height:1080px;transform-origin:960px 0;transform:scale(.68)}
+</style></head>
+<body>
+<div class="fondo-hud"></div><div class="fondo-img"></div>
+<div class="cab anim"><div class="k">Siguiente partida</div></div>
+<div class="vs anim anim-1"><div class="eq a" id="a">Por definir</div><div class="x">VS</div><div class="eq" id="b">Por definir</div></div>
+<div class="ronda anim anim-2"><span id="ronda">Copa Dupla de Acero T3</span></div>
+<div class="mini anim anim-3"><div class="llave" id="llave"></div></div>
+<script src="../comun/copa.js?v=5"></script>
+<script src="../comun/llave.js?v=2"></script>
+<script>
+fondoOpcional('fondo.jpg');
+let estado = null, datos = null;
+function pintar() {
+  if (!estado) return;
+  const s = estado.serie || {};
+  poner('#a', s.a || 'Por definir', 'textContent'); poner('#b', s.b || 'Por definir', 'textContent');
+  poner('#ronda', `${s.ronda || 'Copa Dupla de Acero T3'} · Bo${s.bo || 3}`, 'textContent');
+  dibujarLlave($('#llave'), datos?.llave, { top: 90, bottom: 1010 });
+}
+conectar((n) => { estado = n; pintar(); });
+conectarTorneo(() => estado, (d) => { datos = d; pintar(); });
+setInterval(pintar, 1000);
+</script>
+</body></html>
