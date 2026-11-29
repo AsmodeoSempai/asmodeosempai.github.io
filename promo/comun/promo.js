@@ -71,6 +71,21 @@ function nombreDiapo(d) {
   return d.t.pregunta;
 }
 
+// ---------- Banner de gameplay ----------
+// Sale solo a hora fija (cada N minutos según el reloj: :00, :10, :20…) y cuando aprietas «Lanzar ahora».
+// Como depende de la hora y no de cuándo cargó la fuente, recargar OBS no lo reinicia.
+function bannerAhora(estado, ahora = Date.now()) {
+  const c = estado?.config || {}, g = estado?.gameplay || {};
+  const dur = Math.max(10, Number(c.durSeg) || 30) * 1000, cada = Math.max(1, Number(c.cadaMin) || 10) * 60000;
+  const quitado = Number(g.quitado) || 0, auto = c.auto !== false;
+  const ventanas = [];
+  if (auto) { const ini = ahora - (ahora % cada); ventanas.push({ ini, clave: 'a' + ini, idx: Math.floor(ahora / cada) }); }
+  const desde = Number(g.desde) || 0;
+  if (desde) ventanas.push({ ini: desde, clave: 'm' + desde, idx: Number(g.n) || 0 });
+  const activo = ventanas.filter((v) => ahora >= v.ini - 3000 && ahora < v.ini + dur && v.ini > quitado).sort((a, b) => b.ini - a.ini)[0] || null;
+  return { activo, dur, proximo: auto ? ahora - (ahora % cada) + cada : null };
+}
+
 // ---------- Imagen opcional en el marco de celular ----------
 // Prueba los nombres en orden y usa el primero que exista en comun/img/app/. Devuelve una promesa con el nombre o null.
 const _cacheImg = new Map();

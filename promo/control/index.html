@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control · Promo organizadores</title>
-<link rel="stylesheet" href="../comun/promo.css?v=1">
+<link rel="stylesheet" href="../comun/promo.css?v=2">
 <style>
 html,body{width:auto;height:auto;min-height:100%;overflow:auto}
 body{font-size:16px;padding:0 0 60px;background:#151515;min-width:280px}
@@ -63,7 +63,9 @@ label input,label select{margin-top:3px}
 
 <div class="sec">
   <h2>Banner en gameplay <span id="g-prox"></span></h2>
-  <div class="fila"><button class="rojo" id="g-ahora">Lanzar ahora</button></div>
+  <div class="ahora" id="g-estado" style="min-height:0;font-size:20px">—</div>
+  <div class="fila"><button class="rojo" id="g-ahora">Lanzar ahora</button><button id="g-quitar">Quitar</button></div>
+  <label class="check"><input type="checkbox" data-cfg="auto"> Salir solo, cada X minutos</label>
   <div class="dos">
     <label>Cada (minutos)<input type="number" min="1" max="120" data-cfg="cadaMin"></label>
     <label>Dura (segundos)<input type="number" min="10" max="120" data-cfg="durSeg"></label>
@@ -75,7 +77,7 @@ label input,label select{margin-top:3px}
       <option value="arriba-izquierda">Arriba a la izquierda</option>
       <option value="arriba-derecha">Arriba a la derecha</option>
     </select></label>
-  <div class="nota">Si tapa el minimapa o el chat, cámbialo de esquina.</div>
+  <div class="nota">Sale a hora fija según el reloj (cada 10 min: :00, :10, :20…), aunque recargues OBS. Si tapa el minimapa o el chat, cámbialo de esquina.</div>
 </div>
 
 <div class="sec">
@@ -92,7 +94,7 @@ label input,label select{margin-top:3px}
 </div>
 
 <div id="toast"></div>
-<script src="../comun/promo.js?v=1"></script>
+<script src="../comun/promo.js?v=2"></script>
 <script>
 let estado = null, ocupado = false;
 function toast(txt, error = false) {
@@ -112,6 +114,7 @@ $('#c-atras').onclick = () => { const p = posicion(estado); irA((p.i - 1 + p.lis
 $('#c-sig').onclick = () => { const p = posicion(estado); irA((p.i + 1) % p.lista.length, p.pausa); };
 $('#c-pausa').onclick = () => { const p = posicion(estado); irA(p.i, !p.pausa); };
 $('#g-ahora').onclick = () => accion({ tipo: 'gameplay' }, 'Banner lanzado');
+$('#g-quitar').onclick = () => accion({ tipo: 'quitar' }, 'Banner quitado');
 $('#f-ver').onclick = () => accion({ tipo: 'franja', valores: { ver: true } }, 'Franja visible');
 $('#f-ocultar').onclick = () => accion({ tipo: 'franja', valores: { ver: false } }, 'Franja oculta');
 $('#guardar-discord').onclick = () => {
@@ -121,7 +124,7 @@ $('#guardar-discord').onclick = () => {
 };
 document.querySelectorAll('[data-cfg]').forEach((el) => {
   el.addEventListener('change', () => {
-    const k = el.dataset.cfg, v = el.type === 'number' ? Number(el.value) : el.value;
+    const k = el.dataset.cfg, v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
     accion({ tipo: 'config', valores: { [k]: v } }, 'Guardado');
   });
 });
@@ -143,7 +146,8 @@ function pintar(forzar = false) {
   if (!estado || !MSG) return;
   const c = estado.config;
   document.querySelectorAll('[data-cfg]').forEach((el) => {
-    if (document.activeElement !== el || forzar) el.value = c[el.dataset.cfg] ?? '';
+    if (el.type === 'checkbox') el.checked = c[el.dataset.cfg] !== false;
+    else if (document.activeElement !== el || forzar) el.value = c[el.dataset.cfg] ?? '';
   });
   if (document.activeElement !== $('#discord')) $('#discord').value = c.discord || DISCORD_DEFECTO;
   pintarTarjetas();
@@ -168,6 +172,12 @@ function cadaRato() {
   $('#c-pausa').classList.toggle('activo', p.pausa);
   $('#c-lista').querySelectorAll('button').forEach((b, i) => b.classList.toggle('activo', i === p.i));
   $('#r-s').textContent = 'Conectado · cambios en vivo';
+  const bn = bannerAhora(estado), ahora = Date.now();
+  const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  $('#g-estado').textContent = bn.activo ? 'En pantalla · quedan ' + mmss(bn.activo.ini + bn.dur - ahora)
+    : bn.proximo ? 'Próximo a las ' + new Date(bn.proximo).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' (en ' + mmss(bn.proximo - ahora) + ')'
+    : 'Solo con «Lanzar ahora»';
+  $('#g-estado').style.color = bn.activo ? 'var(--amarillo)' : '';
 }
 conectar((nuevo) => { estado = nuevo; pintar(); cadaRato(); });
 setInterval(cadaRato, 250);

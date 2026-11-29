@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es" class="transparente"><head><meta charset="utf-8"><title>Promo · Gameplay</title>
-<link rel="stylesheet" href="../comun/promo.css?v=1">
+<link rel="stylesheet" href="../comun/promo.css?v=2">
 <style>
 html,body{background:transparent}
 /* Banner compacto en una esquina: nunca llega al centro (mira) */
@@ -23,9 +23,7 @@ html,body{background:transparent}
 .banner .qr{width:132px;height:132px;padding:6px}
 .banner .der span{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--blanco);text-align:center;line-height:1.1}
 .banner .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
-.banner .tiempo i{display:block;height:100%;background:var(--rojo);width:100%}
-.banner.ver .tiempo i{animation:vaciar var(--dur,30s) linear forwards}
-@keyframes vaciar{to{width:0}}
+.banner .tiempo i{display:block;height:100%;background:var(--rojo);width:100%;transition:width .25s linear}
 </style></head>
 <body class="transparente">
 <div id="banner" class="banner hud abajo-izquierda">
@@ -35,15 +33,14 @@ html,body{background:transparent}
     <div class="cta" id="cta"></div>
   </div>
   <div class="der"><div class="qr" id="qr"></div><span>War League Planner<br>Google Play</span></div>
-  <div class="tiempo"><i></i></div>
+  <div class="tiempo"><i id="tiempo"></i></div>
 </div>
-<script src="../comun/promo.js?v=1"></script>
+<script src="../comun/promo.js?v=2"></script>
 <script>
 $('#qr').innerHTML = qrHtml(PLAY_URL);
-const cargaPagina = Date.now();
-let estado = null, nVisto = null, mostrando = false, ultimo = 0, rotar = null, ocultarT = null, inicio = 0;
 // Solo para revisar: ?ver deja el banner fijo en pantalla.
 const FIJO = PARAMS.has('ver');
+let estado = null, claveVista = '', tarjetaVista = -1;
 
 function tarjetasBanner() {
   const activas = new Map(tarjetasActivas(estado).map((t) => [t.id, t]));
@@ -56,39 +53,32 @@ function ponerTarjeta(t) {
   tj.innerHTML = `${icono(t.icono, 54)}<div><div class="preg">${esc(t.pregunta)}</div><div class="resp">${conNegrita(t.corta || t.respuesta)}</div></div>`;
   tj.classList.add('entra');
 }
-function mostrar() {
-  const lista = tarjetasBanner();
-  if (!lista.length) return;
-  const porVez = Math.max(1, Math.min(lista.length, MSG.gameplay.porVez || 3));
-  const dur = Math.max(10, estado.config.durSeg || 30) * 1000;
-  // Cada vez sigue con las tarjetas siguientes, para no repetir siempre las mismas.
-  const elegidas = Array.from({ length: porVez }, (_, k) => lista[(inicio + k) % lista.length]);
-  inicio = (inicio + porVez) % lista.length;
-  clearInterval(rotar); clearTimeout(ocultarT);
-  let k = 0; ponerTarjeta(elegidas[0]);
-  rotar = setInterval(() => { k = (k + 1) % elegidas.length; ponerTarjeta(elegidas[k]); }, dur / porVez);
-  const b = $('#banner');
-  b.classList.remove('ver'); void b.offsetWidth;
-  b.style.setProperty('--dur', dur + 'ms'); b.classList.add('ver');
-  mostrando = true; ultimo = Date.now();
-  if (!FIJO) ocultarT = setTimeout(() => { b.classList.remove('ver'); clearInterval(rotar); mostrando = false; ultimo = Date.now(); }, dur);
-}
+// Todo se calcula con la hora: si la fuente se recarga a mitad del banner, sigue donde iba.
 function pintar() {
   if (!estado || !MSG) return;
-  const c = estado.config, b = $('#banner');
+  const c = estado.config, b = $('#banner'), ahora = Date.now();
   const esq = ['arriba-izquierda', 'arriba-derecha', 'abajo-izquierda', 'abajo-derecha'].includes(c.esquina) ? c.esquina : 'abajo-izquierda';
   if (!b.classList.contains(esq)) { b.classList.remove('arriba-izquierda', 'arriba-derecha', 'abajo-izquierda', 'abajo-derecha'); b.classList.add(esq); }
   $('#etiqueta').textContent = MSG.gameplay.etiqueta;
   $('#cta').innerHTML = conNegrita(MSG.gameplay.cta);
-  const cada = Math.max(1, c.cadaMin || 10) * 60000;
-  if (!mostrando && Date.now() >= (ultimo || cargaPagina) + cada) mostrar();
+  const { activo, dur } = bannerAhora(estado, ahora);
+  const ventana = activo || (FIJO ? { ini: ahora, clave: 'fijo', idx: 0 } : null);
+  if (!ventana) { b.classList.remove('ver'); claveVista = ''; tarjetaVista = -1; return; }
+  const lista = tarjetasBanner();
+  if (!lista.length) return;
+  const porVez = Math.max(1, Math.min(lista.length, MSG.gameplay.porVez || 3));
+  const pasado = Math.max(0, ahora - ventana.ini);
+  const k = Math.min(porVez - 1, Math.floor(pasado / (dur / porVez)));
+  // Cada vez que sale empieza en otra tarjeta, para no repetir siempre las mismas.
+  const t = lista[(ventana.idx * porVez + k) % lista.length];
+  if (ventana.clave !== claveVista || k !== tarjetaVista) {
+    claveVista = ventana.clave; tarjetaVista = k;
+    ponerTarjeta(t);
+  }
+  b.classList.add('ver');
+  $('#tiempo').style.width = FIJO ? '100%' : Math.max(0, 100 - pasado / dur * 100) + '%';
 }
-conectar((nuevo) => {
-  const lanzar = nVisto !== null && nuevo.gameplay.n > nVisto;
-  nVisto = nuevo.gameplay.n; estado = nuevo;
-  if (lanzar || (FIJO && !mostrando)) mostrar();
-  pintar();
-});
-setInterval(pintar, 1000);
+conectar((nuevo) => { estado = nuevo; pintar(); });
+setInterval(pintar, 250);
 </script>
 </body></html>
