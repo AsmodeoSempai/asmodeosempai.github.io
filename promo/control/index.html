@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control · Promo organizadores</title>
+<link rel="stylesheet" href="../comun/promo.css?v=1">
+<style>
+html,body{width:auto;height:auto;min-height:100%;overflow:auto}
+body{font-size:16px;padding:0 0 60px;background:#151515;min-width:280px}
+.sec{border-bottom:1px solid var(--linea);padding:12px 12px 14px}
+h2{font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--tenue);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2 span{color:var(--amarillo);letter-spacing:.04em;text-align:right}
+.resumen{padding:12px;background:#1c1c1c;border-bottom:2px solid var(--rojo)}
+.resumen .t{font-weight:700;font-size:20px;color:var(--blanco);text-transform:uppercase}
+.resumen .s{font-weight:600;font-size:15px;color:var(--tenue);margin-top:2px}
+.ahora{font-weight:700;font-size:24px;color:var(--blanco);line-height:1.1;min-height:52px}
+.ahora small{display:block;font-size:14px;color:var(--tenue);font-weight:600;margin-top:4px}
+.barra{height:4px;background:rgba(255,255,255,.1);margin-top:6px}
+.barra i{display:block;height:100%;background:var(--rojo);width:0}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fila>*{flex:1 1 0;min-width:0}
+button{font:700 16px var(--fuente);color:var(--texto);background:#262626;border:1px solid #3a3a3a;padding:9px 6px;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;transition:background .15s ease-out}
+button:hover{background:#333}
+button:active{background:#444}
+button.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+button.rojo:hover{background:#e33a3a}
+button.activo{outline:2px solid var(--amarillo)}
+.lista{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.lista button{text-align:left;text-transform:none;letter-spacing:0;font-weight:600;font-size:15px;padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista button.fin{color:var(--amarillo)}
+input,select{font:600 17px var(--fuente);color:var(--blanco);background:#0d0d0d;border:1px solid #3a3a3a;padding:8px;width:100%;color-scheme:dark}
+input:focus,select:focus{outline:1px solid var(--amarillo)}
+label{display:block;font-weight:600;font-size:14px;color:var(--tenue);margin-top:8px}
+label input,label select{margin-top:3px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;color:var(--texto);margin-top:8px;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--rojo);flex:none}
+.nota{font-size:13px;color:var(--tenue);margin-top:6px}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;background:var(--amarillo);color:#111;font-weight:700;padding:8px 10px;text-align:center;
+  opacity:0;transform:translateY(10px);transition:opacity .25s ease-in,transform .25s ease-in;pointer-events:none}
+#toast.ver{opacity:1;transform:none;transition:opacity .3s var(--entra),transform .3s var(--entra)}
+#toast.error{background:var(--rojo);color:#fff}
+</style></head>
+<body class="control">
+<div class="resumen">
+  <div class="t">Promo · organizadores</div>
+  <div class="s" id="r-s">Conectando…</div>
+</div>
+
+<div class="sec">
+  <h2>Pantalla completa <span id="c-n"></span></h2>
+  <div class="ahora" id="c-ahora">—</div>
+  <div class="barra"><i id="c-barra"></i></div>
+  <div class="fila"><button id="c-atras">◀ Ant.</button><button id="c-pausa">Pausa</button><button class="rojo" id="c-sig">Sig. ▶</button></div>
+  <div class="lista" id="c-lista"></div>
+  <div class="dos"><label>Segundos por tarjeta<input type="number" min="4" max="30" data-cfg="seg"></label><div></div></div>
+  <div class="nota">«Cómo ser creador» y el cierre duran el doble.</div>
+</div>
+
+<div class="sec">
+  <h2>Tarjetas activas</h2>
+  <div id="tarjetas"></div>
+  <div class="nota">Los textos se editan en promo/comun/mensajes.json.</div>
+</div>
+
+<div class="sec">
+  <h2>Banner en gameplay <span id="g-prox"></span></h2>
+  <div class="fila"><button class="rojo" id="g-ahora">Lanzar ahora</button></div>
+  <div class="dos">
+    <label>Cada (minutos)<input type="number" min="1" max="120" data-cfg="cadaMin"></label>
+    <label>Dura (segundos)<input type="number" min="10" max="120" data-cfg="durSeg"></label>
+  </div>
+  <label>Esquina
+    <select data-cfg="esquina">
+      <option value="abajo-izquierda">Abajo a la izquierda</option>
+      <option value="abajo-derecha">Abajo a la derecha</option>
+      <option value="arriba-izquierda">Arriba a la izquierda</option>
+      <option value="arriba-derecha">Arriba a la derecha</option>
+    </select></label>
+  <div class="nota">Si tapa el minimapa o el chat, cámbialo de esquina.</div>
+</div>
+
+<div class="sec">
+  <h2>Franja inferior <span id="f-txt"></span></h2>
+  <div class="fila"><button id="f-ver">Mostrar</button><button id="f-ocultar">Ocultar</button></div>
+  <div class="dos"><label>Segundos por frase<input type="number" min="5" max="60" data-cfg="franjaSeg"></label><div></div></div>
+</div>
+
+<div class="sec">
+  <h2>Discord</h2>
+  <label>Link de invitación<input id="discord" type="url" maxlength="80" spellcheck="false" placeholder="https://discord.gg/..."></label>
+  <div class="fila"><button id="guardar-discord">Guardar link</button></div>
+  <div class="nota">El QR del cierre se rehace solo con el link nuevo.</div>
+</div>
+
+<div id="toast"></div>
+<script src="../comun/promo.js?v=1"></script>
+<script>
+let estado = null, ocupado = false;
+function toast(txt, error = false) {
+  const t = $('#toast'); t.textContent = txt; t.classList.toggle('error', error);
+  t.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('ver'), 1800);
+}
+async function accion(a, ok) {
+  if (ocupado) return;
+  ocupado = true;
+  try { estado = await enviarAccion(a); pintar(true); if (ok) toast(ok); }
+  catch (e) { toast(e.claveMala ? 'Clave no válida' : 'No se pudo guardar: ' + e.message, true); }
+  finally { ocupado = false; }
+}
+const irA = (i, pausa) => accion({ tipo: 'carrusel', valores: { i, pausa } });
+
+$('#c-atras').onclick = () => { const p = posicion(estado); irA((p.i - 1 + p.lista.length) % p.lista.length, p.pausa); };
+$('#c-sig').onclick = () => { const p = posicion(estado); irA((p.i + 1) % p.lista.length, p.pausa); };
+$('#c-pausa').onclick = () => { const p = posicion(estado); irA(p.i, !p.pausa); };
+$('#g-ahora').onclick = () => accion({ tipo: 'gameplay' }, 'Banner lanzado');
+$('#f-ver').onclick = () => accion({ tipo: 'franja', valores: { ver: true } }, 'Franja visible');
+$('#f-ocultar').onclick = () => accion({ tipo: 'franja', valores: { ver: false } }, 'Franja oculta');
+$('#guardar-discord').onclick = () => {
+  const v = $('#discord').value.trim();
+  if (!/^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,40}$/.test(v)) { toast('Usa un link como https://discord.gg/abc123', true); return; }
+  accion({ tipo: 'config', valores: { discord: v } }, 'Discord guardado');
+};
+document.querySelectorAll('[data-cfg]').forEach((el) => {
+  el.addEventListener('change', () => {
+    const k = el.dataset.cfg, v = el.type === 'number' ? Number(el.value) : el.value;
+    accion({ tipo: 'config', valores: { [k]: v } }, 'Guardado');
+  });
+});
+
+function pintarTarjetas() {
+  const cont = $('#tarjetas'), ocultas = new Set(estado.config.ocultas || []);
+  if (!cont.children.length) {
+    cont.innerHTML = MSG.tarjetas.map((t) => `<label class="check"><input type="checkbox" data-id="${esc(t.id)}"> ${esc(t.pregunta)}</label>`).join('');
+    cont.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => {
+      const ocultasNuevas = [...cont.querySelectorAll('input')].filter((x) => !x.checked).map((x) => x.dataset.id);
+      if (ocultasNuevas.length === MSG.tarjetas.length) { el.checked = true; toast('Deja al menos una tarjeta', true); return; }
+      accion({ tipo: 'config', valores: { ocultas: ocultasNuevas } }, 'Tarjetas guardadas');
+    }));
+  }
+  cont.querySelectorAll('input').forEach((el) => { el.checked = !ocultas.has(el.dataset.id); });
+}
+
+function pintar(forzar = false) {
+  if (!estado || !MSG) return;
+  const c = estado.config;
+  document.querySelectorAll('[data-cfg]').forEach((el) => {
+    if (document.activeElement !== el || forzar) el.value = c[el.dataset.cfg] ?? '';
+  });
+  if (document.activeElement !== $('#discord')) $('#discord').value = c.discord || DISCORD_DEFECTO;
+  pintarTarjetas();
+  const ver = estado.franja?.ver !== false;
+  $('#f-txt').textContent = ver ? 'visible' : 'oculta';
+  $('#f-ver').classList.toggle('activo', ver); $('#f-ocultar').classList.toggle('activo', !ver);
+  const lista = $('#c-lista'), dias = diapositivas(estado);
+  const firma = dias.map((d) => d.id).join(',');
+  if (lista.dataset.firma !== firma) {
+    lista.dataset.firma = firma;
+    lista.innerHTML = dias.map((d, i) => `<button data-i="${i}" class="${d.tipo === 'tarjeta' ? '' : 'fin'}">${i + 1}. ${esc(nombreDiapo(d))}</button>`).join('');
+    lista.querySelectorAll('button').forEach((b) => b.onclick = () => irA(Number(b.dataset.i), posicion(estado).pausa));
+  }
+}
+function cadaRato() {
+  if (!estado || !MSG) return;
+  const p = posicion(estado);
+  $('#c-ahora').innerHTML = `${esc(nombreDiapo(p.d))}<small>${p.pausa ? 'En pausa' : 'Pasa sola'}</small>`;
+  $('#c-n').textContent = `${p.i + 1} / ${p.lista.length}`;
+  $('#c-barra').style.width = p.pausa ? '100%' : Math.min(100, p.pasado / p.d.dur * 100) + '%';
+  $('#c-pausa').textContent = p.pausa ? 'Seguir' : 'Pausa';
+  $('#c-pausa').classList.toggle('activo', p.pausa);
+  $('#c-lista').querySelectorAll('button').forEach((b, i) => b.classList.toggle('activo', i === p.i));
+  $('#r-s').textContent = 'Conectado · cambios en vivo';
+}
+conectar((nuevo) => { estado = nuevo; pintar(); cadaRato(); });
+setInterval(cadaRato, 250);
+</script>
+</body></html>

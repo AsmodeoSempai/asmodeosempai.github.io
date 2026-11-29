@@ -1,0 +1,63 @@
+{
+  "titulo": "¿Organizas torneos de War Thunder?",
+  "tarjetas": [
+    { "id": "llave", "icono": "llave", "pregunta": "¿Te cuesta armar las llaves?",
+      "respuesta": "La app sortea la llave sola, con sembrados por prestigio y byes. Cero planillas.",
+      "corta": "La app sortea la llave sola, con sembrados y byes." },
+    { "id": "coordinar", "icono": "equipo", "pregunta": "¿Coordinar a todos es un caos?",
+      "respuesta": "Inscripciones, escuadrones de hasta 5 y titulares en un solo lugar. Cada jugador ve su partida, su rival y su mapa.",
+      "corta": "Inscripciones, escuadrones y titulares en un solo lugar." },
+    { "id": "sala", "icono": "dado", "pregunta": "¿Nadie sabe quién crea la sala?",
+      "respuesta": "La app sortea el mapa y quién crea la sala e invita al rival en cada partida.",
+      "corta": "La app sortea el mapa y quién crea la sala." },
+    { "id": "resultados", "icono": "camara", "pregunta": "¿Peleas por los resultados?",
+      "respuesta": "Se reporta con una foto de la partida y el rival confirma. Si hay disputa, la resuelves tú.",
+      "corta": "Reporte con foto y el rival confirma. Las disputas las resuelves tú." },
+    { "id": "comunidad", "icono": "discord", "pregunta": "¿Quieres que tu comunidad crezca?",
+      "respuesta": "El link de tu Discord va en tu torneo: cada inscrito llega a tu servidor.",
+      "corta": "Tu Discord va en tu torneo: cada inscrito llega a tu servidor." },
+    { "id": "stream", "icono": "vivo", "pregunta": "¿Vas a transmitir tu torneo?",
+      "respuesta": "Pega el link de tu stream y los inscritos reciben un aviso 1 hora antes.",
+      "corta": "Pega el link de tu stream: los inscritos reciben aviso 1 hora antes." },
+    { "id": "reglas", "icono": "ajustes", "pregunta": "Tú eliges las reglas",
+      "respuesta": "De 1v1 a 5v5, BO1, BO3 o BO5, 8, 16 o 32 cupos, tus mapas, modo y vehículos.",
+      "corta": "De 1v1 a 5v5, BO1/BO3/BO5, 8, 16 o 32 cupos y tus mapas.",
+      "imagen": "detalle-torneo.jpg" },
+    { "id": "gratis", "icono": "gratis", "pregunta": "Gratis",
+      "respuesta": "Sin pagos para organizar ni para jugar.",
+      "corta": "Sin pagos para organizar ni para jugar." }
+  ],
+  "pasos": {
+    "titulo": "Cómo ser creador de torneos",
+    "items": [
+      { "texto": "Descarga War League Planner y entra a War Thunder.", "imagenes": ["inicio-wt.jpg"] },
+      { "texto": "Toca el botón dorado «+» y elige «Solicitar ser creador de torneo».", "imagenes": ["solicitud-1.jpg", "inicio-wt.jpg"], "marcarMas": true },
+      { "texto": "Completa el formulario y toca «Enviar solicitud».", "imagenes": ["solicitud-2.jpg"] },
+      { "texto": "Te contactamos por Discord y armas tu torneo.", "imagenes": ["solicitud-3.jpg"] }
+    ]
+  },
+  "cierre": {
+    "titulo": "Solicita ser creador de torneo",
+    "subtitulo": "en War League Planner",
+    "qrApp": "Descarga la app",
+    "qrAppSub": "Gratis en Google Play",
+    "qrDiscord": "¿Dudas? Escríbenos en Discord",
+    "iphone": "¿Jugadores con iPhone? Cada escuadrón puede sumar 1 jugador sin la app.",
+    "legal": "App comunitaria no oficial, no afiliada a Gaijin Entertainment."
+  },
+  "gameplay": {
+    "etiqueta": "¿Organizas torneos?",
+    "cta": "Botón «+» → Solicitar ser creador de torneo",
+    "tarjetas": ["llave", "sala", "resultados", "comunidad", "reglas", "gratis", "coordinar", "stream"],
+    "porVez": 3
+  },
+  "frases": [
+    "¿Organizas torneos? <b>La app sortea la llave sola</b>, con sembrados y byes",
+    "La app sortea el <b>mapa</b> y <b>quién crea la sala</b> en cada partida",
+    "Resultados con <b>foto de evidencia</b>: el rival confirma y la llave avanza",
+    "Tu <b>Discord</b> va en tu torneo: cada inscrito llega a tu servidor",
+    "De <b>1v1 a 5v5</b> · BO1, BO3 o BO5 · 8, 16 o 32 cupos",
+    "<b>Gratis</b>: sin pagos para organizar ni para jugar",
+    "Botón <b>«+»</b> → <b>Solicitar ser creador de torneo</b> en War League Planner"
+  ]
+}

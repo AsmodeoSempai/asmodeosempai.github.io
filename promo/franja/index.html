@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" class="transparente"><head><meta charset="utf-8"><title>Promo · Franja</title>
+<link rel="stylesheet" href="../comun/promo.css?v=1">
+<style>
+html,body{background:transparent}
+/* Franja inferior (lower third) centrada */
+.franja{position:absolute;left:50%;bottom:36px;width:1320px;height:78px;display:flex;align-items:center;gap:20px;padding:0 16px 0 22px;
+  transform:translateX(-50%) translateY(24px);opacity:0;transition:opacity .45s var(--sale),transform .45s var(--sale)}
+.franja.ver{opacity:1;transform:translateX(-50%);transition:opacity .7s var(--entra),transform .7s var(--entra)}
+.franja .logo{flex:none;height:46px;width:auto}
+.franja .etiqueta{flex:none;font-size:18px}
+.franja .txt{flex:1;min-width:0;font-weight:600;font-size:31px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto)}
+.franja .txt.entra{animation:entra-abajo .6s var(--entra) backwards}
+.franja .qr{width:62px;height:62px;padding:4px}
+.franja .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.franja .tiempo i{display:block;height:100%;background:var(--rojo);width:0}
+</style></head>
+<body class="transparente">
+<div id="franja" class="franja hud">
+  <img class="logo" src="../comun/img/logo-wlp.png" alt="" onerror="this.remove()">
+  <span class="etiqueta">Organizadores</span>
+  <div class="txt" id="txt"></div>
+  <div class="qr" id="qr"></div>
+  <div class="tiempo"><i id="tiempo"></i></div>
+</div>
+<script src="../comun/promo.js?v=1"></script>
+<script>
+$('#qr').innerHTML = qrHtml(PLAY_URL);
+let estado = null, indice = -1;
+// La frase depende de la hora: si recargas la fuente, sigue donde iba.
+function tick() {
+  if (!estado || !MSG) return;
+  const f = $('#franja');
+  f.classList.toggle('ver', estado.franja?.ver !== false);
+  const frases = MSG.frases || [];
+  if (!frases.length) return;
+  const ms = Math.max(5, estado.config.franjaSeg || 12) * 1000, ahora = Date.now();
+  const i = Math.floor(ahora / ms) % frases.length;
+  $('#tiempo').style.width = ((ahora % ms) / ms * 100) + '%';
+  if (i !== indice) {
+    indice = i;
+    const t = $('#txt');
+    t.classList.remove('entra'); void t.offsetWidth;
+    t.innerHTML = conNegrita(frases[i]); t.classList.add('entra');
+  }
+}
+conectar((nuevo) => { estado = nuevo; tick(); });
+setInterval(tick, 200);
+</script>
+</body></html>

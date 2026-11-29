@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Promo · Organizadores</title>
+<link rel="stylesheet" href="../comun/promo.css?v=1">
+<style>
+.cabeza{position:absolute;left:120px;right:120px;top:56px;display:flex;align-items:center;gap:24px}
+.cabeza .logo{height:72px;width:auto}
+.cabeza h1{font-weight:700;font-size:44px;letter-spacing:.04em;text-transform:uppercase;color:var(--blanco);line-height:1}
+.cabeza h1 span{color:var(--rojo)}
+.cabeza .puntos{margin-left:auto;display:flex;gap:8px}
+.cabeza .puntos i{width:28px;height:5px;background:rgba(255,255,255,.18);transition:background .4s var(--entra)}
+.cabeza .puntos i.ya{background:rgba(214,40,40,.55)}
+.cabeza .puntos i.ahora{background:var(--rojo)}
+.cabeza .puntos i.fin{background:rgba(255,183,3,.35)}
+.cabeza .puntos i.fin.ahora{background:var(--amarillo)}
+.cabeza-linea{position:absolute;left:120px;right:120px;top:152px;height:2px;background:linear-gradient(90deg,var(--rojo),rgba(214,40,40,.15) 60%,transparent)}
+
+#escena{position:absolute;inset:0}
+.diapo{position:absolute;inset:0}
+.diapo.sale{animation:sale-arriba .4s var(--sale) forwards}
+
+/* Tarjeta: pregunta → respuesta 1 s después */
+.tj{position:absolute;left:120px;top:250px;width:1120px}
+.diapo .tj.ancha{top:330px}
+.tj.ancha{width:1120px}
+.tj.ancha .icono{display:none}
+.tj.ancha .preg{margin-top:0}
+.tj .icono{width:150px;height:150px;display:flex;align-items:center;justify-content:center;color:var(--amarillo);animation:entra-izq .7s var(--entra) backwards}
+.tj .preg{font-weight:700;font-size:104px;line-height:.98;text-transform:uppercase;color:var(--blanco);margin-top:40px;animation:entra-abajo .8s var(--entra) .15s backwards}
+.tj .resp{position:relative;font-weight:600;font-size:52px;line-height:1.15;color:var(--texto);margin-top:44px;padding-left:34px;max-width:1080px;animation:entra-abajo .8s var(--entra) 1s backwards}
+.tj .resp:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:8px;background:var(--rojo)}
+.lado{position:absolute;right:170px;top:170px;animation:entra-der .9s var(--entra) .3s backwards}
+.lado.ico-grande{right:200px;top:300px;width:420px;height:420px;display:flex;align-items:center;justify-content:center;color:var(--amarillo)}
+.lado.ico-grande .anillo{position:absolute;inset:0;border:2px solid var(--linea);border-radius:50%}
+.lado.ico-grande .anillo:after{content:"";position:absolute;inset:30px;border:2px dashed rgba(214,40,40,.45);border-radius:50%}
+
+/* Cómo ser creador */
+.pasos{position:absolute;left:120px;top:230px;width:1180px}
+.pasos .k{color:var(--amarillo);font-size:20px}
+.pasos h2{font-weight:700;font-size:84px;line-height:1;text-transform:uppercase;color:var(--blanco);margin:10px 0 40px;animation:entra-abajo .7s var(--entra) backwards}
+.paso{display:flex;align-items:center;gap:28px;padding:18px 24px;margin-bottom:16px;border-left:6px solid transparent;opacity:.42;transition:opacity .5s var(--entra),background .5s var(--entra),border-color .5s var(--entra)}
+.paso .n{flex:none;width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:44px;border:2px solid var(--linea);color:var(--blanco)}
+.paso .t{font-weight:600;font-size:40px;line-height:1.12;color:var(--texto)}
+.paso.ahora{opacity:1;background:rgba(17,17,17,.82);border-left-color:var(--rojo)}
+.paso.ahora .n{background:var(--rojo);border-color:var(--rojo)}
+.paso.ya{opacity:.7}
+.paso.ya .n{color:var(--amarillo);border-color:rgba(255,183,3,.5)}
+/* Dibujos propios para cuando falta la captura */
+.dibujo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px;text-align:center;color:var(--tenue);opacity:0;transition:opacity .5s var(--entra)}
+.dibujo.ver{opacity:1}
+.dibujo .t{font-weight:700;font-size:34px;line-height:1.1;color:var(--blanco);text-transform:uppercase}
+.dibujo .campo{width:100%;height:46px;border:2px solid #333;border-radius:8px}
+.dibujo .campo.corto{width:70%;align-self:flex-start}
+.dibujo .boton{width:100%;padding:14px;border-radius:10px;background:var(--amarillo);color:#111;font-weight:700;font-size:28px}
+.dibujo .ico{color:var(--amarillo)}
+
+/* Cierre */
+.cierre{position:absolute;left:0;right:0;top:210px;text-align:center}
+.cierre h2{font-weight:700;font-size:112px;line-height:.95;text-transform:uppercase;color:var(--blanco);animation:entra-abajo .8s var(--entra) backwards}
+.cierre .sub{font-weight:700;font-size:58px;color:var(--amarillo);text-transform:uppercase;margin-top:12px;animation:entra-abajo .8s var(--entra) .2s backwards}
+.cierre .qrs{display:flex;justify-content:center;gap:120px;margin-top:56px;animation:entra-abajo .8s var(--entra) .5s backwards}
+.cierre figure{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cierre .qr{width:300px;height:300px;padding:12px}
+.cierre figcaption{font-weight:700;font-size:34px;text-transform:uppercase;color:var(--blanco);line-height:1.1;max-width:460px}
+.cierre figcaption span{display:block;font-weight:600;font-size:26px;letter-spacing:.04em;color:var(--tenue);text-transform:none;margin-top:4px}
+.cierre .iphone{font-weight:600;font-size:32px;color:var(--texto);margin-top:44px;animation:entra-abajo .8s var(--entra) .8s backwards}
+.legal{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-weight:500;font-size:20px;color:var(--tenue);letter-spacing:.04em}
+
+/* Tiempo de la diapositiva */
+.tiempo{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.06)}
+.tiempo i{display:block;height:100%;background:var(--rojo);width:0}
+body.pausa .tiempo i{background:var(--amarillo)}
+</style></head>
+<body>
+<div class="fondo-hud"></div><div class="fondo-img"></div>
+<div class="cabeza">
+  <img class="logo" src="../comun/img/logo-wlp.png" alt="" onerror="this.remove()">
+  <h1 id="titulo"></h1>
+  <div class="puntos" id="puntos"></div>
+</div>
+<div class="cabeza-linea"></div>
+<div id="escena"></div>
+<div class="tiempo"><i id="tiempo"></i></div>
+<script src="../comun/qrcode.js"></script>
+<script src="../comun/promo.js?v=1"></script>
+<script>
+fondoOpcional();
+// Solo para revisar: ?diapo=N fija una diapositiva y ?paso=N un paso de «Cómo ser creador».
+const FIJA = PARAMS.has('diapo') ? Number(PARAMS.get('diapo')) : null;
+const PASO_FIJO = PARAMS.has('paso') ? Number(PARAMS.get('paso')) : null;
+let estado = null, actual = "", pasoActual = -1, montajes = 0;
+
+function celular() {
+  return `<div class="cel"><div class="pant"><img alt=""><div class="dibujo"></div><div class="marca"></div></div></div>`;
+}
+const DIBUJOS = [
+  () => `<img src="../comun/img/logo-wlp.png" alt="" style="width:200px" onerror="this.remove()"><div class="t">War League Planner</div><div>Gratis en Google Play</div>`,
+  () => `<div class="t">Toca el botón «+»</div><div style="width:120px;height:120px;border-radius:50%;background:var(--amarillo);color:#111;font:700 96px/120px var(--fuente)">+</div><div class="boton" style="background:#222;color:var(--blanco)">Solicitar ser creador de torneo</div>`,
+  () => `<div class="t">Creador de torneos</div><div class="campo"></div><div class="campo"></div><div class="campo corto"></div><div class="campo"></div><div class="boton">Enviar solicitud</div>`,
+  () => `${icono('discord', 130)}<div class="t">Te escribimos por Discord</div><div>y armas tu torneo</div>`
+];
+
+function htmlTarjeta(t) {
+  return `<div class="tj" id="tj"><div class="icono hud">${icono(t.icono, 96)}</div>
+    <div class="preg">${esc(t.pregunta)}</div><div class="resp">${conNegrita(t.respuesta)}</div></div>
+    <div class="lado" id="lado"></div>`;
+}
+function htmlPasos() {
+  const p = MSG.pasos;
+  return `<div class="pasos"><div class="k">Paso a paso</div><h2>${esc(p.titulo)}</h2>
+    ${p.items.map((x, i) => `<div class="paso" data-i="${i}"><div class="n">${i + 1}</div><div class="t">${conNegrita(x.texto)}</div></div>`).join('')}</div>
+    <div class="lado">${celular()}</div>`;
+}
+function htmlCierre() {
+  const c = MSG.cierre, disc = estado.config.discord || DISCORD_DEFECTO;
+  return `<div class="cierre"><h2>${esc(c.titulo)}</h2><div class="sub">${esc(c.subtitulo)}</div>
+    <div class="qrs">
+      <figure><div class="qr">${qrHtml(PLAY_URL)}</div><figcaption>${esc(c.qrApp)}<span>${esc(c.qrAppSub)}</span></figcaption></figure>
+      <figure><div class="qr">${qrHtml(disc)}</div><figcaption>${esc(c.qrDiscord)}<span>${esc(discordCorto(disc))}</span></figcaption></figure>
+    </div>
+    <div class="iphone">${conNegrita(c.iphone)}</div></div>
+    <div class="legal">${esc(c.legal)}</div>`;
+}
+
+function montar(d) {
+  const esc0 = $('#escena'), vieja = esc0.querySelector('.diapo:not(.sale)');
+  if (vieja) { vieja.classList.add('sale'); setTimeout(() => vieja.remove(), 420); }
+  const div = document.createElement('div');
+  div.className = 'diapo';
+  div.innerHTML = d.tipo === 'tarjeta' ? htmlTarjeta(d.t) : d.tipo === 'pasos' ? htmlPasos() : htmlCierre();
+  pasoActual = -1;
+  const turno = ++montajes;
+  // Antes de mostrarla se sabe si hay captura (celular) o no (ícono grande), para que nada salte.
+  let listo = Promise.resolve();
+  if (d.tipo === 'tarjeta') {
+    const lado = div.querySelector('#lado');
+    listo = primeraImg(d.t.imagen ? [d.t.imagen] : [d.t.id + '.jpg']).then((img) => {
+      if (img) {
+        lado.innerHTML = celular();
+        const im = lado.querySelector('img'); im.src = '../comun/img/app/' + img; im.classList.add('ver');
+      } else {
+        lado.className = 'lado ico-grande'; lado.innerHTML = `<div class="anillo"></div>${icono(d.t.icono, 230)}`;
+        div.querySelector('#tj').classList.add('ancha');
+      }
+    });
+  }
+  // La diapositiva nueva entra cuando la anterior ya salió.
+  const pausa = vieja && !document.documentElement.classList.contains('captura') ? 380 : 0;
+  Promise.all([listo, new Promise((r) => setTimeout(r, pausa))]).then(() => { if (turno === montajes) esc0.appendChild(div); });
+}
+
+async function mostrarPaso(div, i) {
+  div.querySelectorAll('.paso').forEach((p, j) => { p.classList.toggle('ahora', j === i); p.classList.toggle('ya', j < i); });
+  const item = MSG.pasos.items[i], cel = div.querySelector('.cel');
+  if (!cel) return;
+  const im = cel.querySelector('img'), dib = cel.querySelector('.dibujo'), marca = cel.querySelector('.marca');
+  const img = await primeraImg(item.imagenes || []);
+  if (pasoActual !== i) return; // ya cambió de paso
+  im.classList.remove('ver'); dib.classList.remove('ver'); marca.classList.remove('ver');
+  if (img) {
+    im.src = '../comun/img/app/' + img; im.classList.add('ver');
+    if (item.marcarMas && img === 'inicio-wt.jpg') marca.classList.add('ver');
+  } else {
+    dib.innerHTML = (DIBUJOS[i] || DIBUJOS[0])(); dib.classList.add('ver');
+  }
+}
+
+function pintarPuntos(pos) {
+  const cont = $('#puntos');
+  if (cont.children.length !== pos.lista.length) cont.innerHTML = pos.lista.map((d) => `<i class="${d.tipo === 'tarjeta' ? '' : 'fin'}"></i>`).join('');
+  [...cont.children].forEach((el, j) => { el.classList.toggle('ahora', j === pos.i); el.classList.toggle('ya', j < pos.i); });
+}
+
+function tick() {
+  if (!estado || !MSG) return;
+  let pos = posicion(estado);
+  if (FIJA !== null) pos = { ...pos, i: FIJA % pos.lista.length, d: pos.lista[FIJA % pos.lista.length], pasado: 0, pausa: true };
+  document.body.classList.toggle('pausa', pos.pausa);
+  const clave = pos.d.id + '|' + pos.lista.length;
+  if (clave !== actual) { actual = clave; montar(pos.d); }
+  pintarPuntos(pos);
+  $('#tiempo').style.width = pos.pausa ? '100%' : Math.min(100, pos.pasado / pos.d.dur * 100) + '%';
+  if (pos.d.tipo === 'pasos') {
+    const n = MSG.pasos.items.length;
+    const i = PASO_FIJO !== null ? PASO_FIJO % n : pos.pausa ? Math.floor(Date.now() / 3500) % n : Math.min(n - 1, Math.floor(pos.pasado / (pos.d.dur / n)));
+    const div = $('#escena .diapo:not(.sale)');
+    if (div && i !== pasoActual && div.querySelector('.pasos')) { pasoActual = i; mostrarPaso(div, i); }
+  }
+}
+
+mensajesListos.then(() => { if (MSG) $('#titulo').innerHTML = esc(MSG.titulo).replace(/^¿|\?$/g, (m) => `<span>${m}</span>`); });
+conectar((nuevo) => {
+  const antes = estado;
+  estado = nuevo;
+  // Si cambia el Discord, se rearma el cierre para que el QR quede al día.
+  if (antes && antes.config.discord !== nuevo.config.discord && actual.startsWith('cierre')) actual = '';
+  tick();
+});
+setInterval(tick, 200);
+</script>
+</body></html>

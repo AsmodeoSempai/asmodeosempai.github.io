@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es" class="transparente"><head><meta charset="utf-8"><title>Promo · Gameplay</title>
+<link rel="stylesheet" href="../comun/promo.css?v=1">
+<style>
+html,body{background:transparent}
+/* Banner compacto en una esquina: nunca llega al centro (mira) */
+.banner{position:absolute;width:640px;display:flex;gap:18px;padding:16px 18px 20px;opacity:0;pointer-events:none;
+  transition:opacity .45s var(--sale),transform .45s var(--sale)}
+.banner.abajo-izquierda{left:28px;bottom:28px;transform:translateX(-40px)}
+.banner.arriba-izquierda{left:28px;top:28px;transform:translateX(-40px)}
+.banner.abajo-derecha{right:28px;bottom:28px;transform:translateX(40px)}
+.banner.arriba-derecha{right:28px;top:28px;transform:translateX(40px)}
+.banner.ver{opacity:1;transform:none;transition:opacity .7s var(--entra),transform .7s var(--entra)}
+.banner .cuerpo{flex:1;min-width:0;display:flex;flex-direction:column}
+.banner .tj{display:flex;gap:14px;align-items:flex-start;margin-top:10px;min-height:96px}
+.banner .tj .ico{flex:none;color:var(--amarillo);margin-top:4px}
+.banner .tj.entra .preg{animation:entra-abajo .6s var(--entra) backwards}
+.banner .tj.entra .resp{animation:entra-abajo .6s var(--entra) .6s backwards}
+.banner .preg{font-weight:700;font-size:31px;line-height:1;text-transform:uppercase;color:var(--blanco)}
+.banner .resp{font-weight:600;font-size:22px;line-height:1.18;margin-top:6px}
+.banner .cta{margin-top:auto;padding-top:10px;border-top:1px solid var(--linea);font-weight:700;font-size:21px;color:var(--amarillo);line-height:1.15}
+.banner .der{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.banner .qr{width:132px;height:132px;padding:6px}
+.banner .der span{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--blanco);text-align:center;line-height:1.1}
+.banner .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+.banner .tiempo i{display:block;height:100%;background:var(--rojo);width:100%}
+.banner.ver .tiempo i{animation:vaciar var(--dur,30s) linear forwards}
+@keyframes vaciar{to{width:0}}
+</style></head>
+<body class="transparente">
+<div id="banner" class="banner hud abajo-izquierda">
+  <div class="cuerpo">
+    <div><span class="etiqueta" id="etiqueta">¿Organizas torneos?</span></div>
+    <div class="tj" id="tj"></div>
+    <div class="cta" id="cta"></div>
+  </div>
+  <div class="der"><div class="qr" id="qr"></div><span>War League Planner<br>Google Play</span></div>
+  <div class="tiempo"><i></i></div>
+</div>
+<script src="../comun/promo.js?v=1"></script>
+<script>
+$('#qr').innerHTML = qrHtml(PLAY_URL);
+const cargaPagina = Date.now();
+let estado = null, nVisto = null, mostrando = false, ultimo = 0, rotar = null, ocultarT = null, inicio = 0;
+// Solo para revisar: ?ver deja el banner fijo en pantalla.
+const FIJO = PARAMS.has('ver');
+
+function tarjetasBanner() {
+  const activas = new Map(tarjetasActivas(estado).map((t) => [t.id, t]));
+  const orden = (MSG.gameplay.tarjetas || []).filter((id) => activas.has(id)).map((id) => activas.get(id));
+  return orden.length ? orden : [...activas.values()];
+}
+function ponerTarjeta(t) {
+  const tj = $('#tj');
+  tj.classList.remove('entra'); void tj.offsetWidth;
+  tj.innerHTML = `${icono(t.icono, 54)}<div><div class="preg">${esc(t.pregunta)}</div><div class="resp">${conNegrita(t.corta || t.respuesta)}</div></div>`;
+  tj.classList.add('entra');
+}
+function mostrar() {
+  const lista = tarjetasBanner();
+  if (!lista.length) return;
+  const porVez = Math.max(1, Math.min(lista.length, MSG.gameplay.porVez || 3));
+  const dur = Math.max(10, estado.config.durSeg || 30) * 1000;
+  // Cada vez sigue con las tarjetas siguientes, para no repetir siempre las mismas.
+  const elegidas = Array.from({ length: porVez }, (_, k) => lista[(inicio + k) % lista.length]);
+  inicio = (inicio + porVez) % lista.length;
+  clearInterval(rotar); clearTimeout(ocultarT);
+  let k = 0; ponerTarjeta(elegidas[0]);
+  rotar = setInterval(() => { k = (k + 1) % elegidas.length; ponerTarjeta(elegidas[k]); }, dur / porVez);
+  const b = $('#banner');
+  b.classList.remove('ver'); void b.offsetWidth;
+  b.style.setProperty('--dur', dur + 'ms'); b.classList.add('ver');
+  mostrando = true; ultimo = Date.now();
+  if (!FIJO) ocultarT = setTimeout(() => { b.classList.remove('ver'); clearInterval(rotar); mostrando = false; ultimo = Date.now(); }, dur);
+}
+function pintar() {
+  if (!estado || !MSG) return;
+  const c = estado.config, b = $('#banner');
+  const esq = ['arriba-izquierda', 'arriba-derecha', 'abajo-izquierda', 'abajo-derecha'].includes(c.esquina) ? c.esquina : 'abajo-izquierda';
+  if (!b.classList.contains(esq)) { b.classList.remove('arriba-izquierda', 'arriba-derecha', 'abajo-izquierda', 'abajo-derecha'); b.classList.add(esq); }
+  $('#etiqueta').textContent = MSG.gameplay.etiqueta;
+  $('#cta').innerHTML = conNegrita(MSG.gameplay.cta);
+  const cada = Math.max(1, c.cadaMin || 10) * 60000;
+  if (!mostrando && Date.now() >= (ultimo || cargaPagina) + cada) mostrar();
+}
+conectar((nuevo) => {
+  const lanzar = nVisto !== null && nuevo.gameplay.n > nVisto;
+  nVisto = nuevo.gameplay.n; estado = nuevo;
+  if (lanzar || (FIJO && !mostrando)) mostrar();
+  pintar();
+});
+setInterval(pintar, 1000);
+</script>
+</body></html>

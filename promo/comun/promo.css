@@ -1,0 +1,67 @@
+@font-face{font-family:Rajdhani;font-weight:500;src:url(fonts/rajdhani-500.woff2) format('woff2')}
+@font-face{font-family:Rajdhani;font-weight:600;src:url(fonts/rajdhani-600.woff2) format('woff2')}
+@font-face{font-family:Rajdhani;font-weight:700;src:url(fonts/rajdhani-700.woff2) format('woff2')}
+
+:root{
+  --fondo:#111111; --rojo:#D62828; --amarillo:#FFB703; --blanco:#FFFFFF; --texto:#ECECEC;
+  --tenue:#8E8E8E; --panel:rgba(17,17,17,.88); --linea:rgba(255,255,255,.14);
+  --entra:cubic-bezier(.16,1,.3,1);   /* ease-out */
+  --sale:cubic-bezier(.7,0,.84,0);    /* ease-in */
+  --fuente:Rajdhani,"Bahnschrift","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:var(--fuente);font-weight:500;color:var(--texto);background:var(--fondo)}
+body.transparente,html.transparente{background:transparent}
+
+/* Fondo: img/fondo.jpg si existe; si no, #111111 con cuadrícula */
+.fondo-hud{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.05),transparent 62%),var(--fondo)}
+.fondo-hud:before{content:"";position:absolute;inset:0;opacity:.22;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:120px 120px}
+.fondo-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s var(--entra)}
+.fondo-img.ok{opacity:1}
+.fondo-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,17,.95) 0%,rgba(17,17,17,.8) 55%,rgba(17,17,17,.6) 100%)}
+
+/* Panel HUD con esquinas marcadas en rojo */
+.hud{position:relative;background:var(--panel);border:1px solid var(--linea)}
+.hud:before,.hud:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--rojo);pointer-events:none}
+.hud:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.hud:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+
+.k{font-weight:600;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--tenue)}
+.etiqueta{display:inline-block;background:var(--rojo);color:#fff;font-weight:700;font-size:16px;letter-spacing:.16em;padding:3px 10px;text-transform:uppercase}
+.etiqueta.amarilla{background:var(--amarillo);color:#111}
+b,.amarillo{color:var(--amarillo);font-weight:700}
+
+/* QR */
+.qr{background:#fff;padding:7px;flex:none}
+.qr img,.qr svg{display:block;width:100%;height:100%}
+
+/* Íconos SVG de las tarjetas */
+.ico{display:block;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Marco de celular (la captura se recorta arriba para no mostrar el anuncio de abajo) */
+.cel{position:relative;width:420px;height:784px;padding:14px;border-radius:44px;background:#050505;border:2px solid #3a3a3a;
+  box-shadow:0 0 0 6px #1b1b1b,0 30px 60px rgba(0,0,0,.6)}
+.cel .pant{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#141414}
+.cel .pant img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .6s var(--entra)}
+.cel .pant img.ver{opacity:1}
+.cel:before{content:"";position:absolute;left:50%;top:22px;width:90px;height:8px;border-radius:4px;background:#222;transform:translateX(-50%);z-index:2}
+/* Marca sobre el botón «+» (captura inicio-wt.jpg) */
+.cel .marca{position:absolute;right:4.5%;bottom:-1%;width:21%;aspect-ratio:1;border:5px solid var(--rojo);border-radius:50%;opacity:0;
+  box-shadow:0 0 0 6px rgba(214,40,40,.3);transition:opacity .4s var(--sale)}
+.cel .marca.ver{opacity:1;animation:latido 1.2s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.08)}}
+
+/* Animaciones: ease-out al entrar, ease-in al salir */
+@keyframes entra-abajo{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes entra-der{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@keyframes entra-izq{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+@keyframes sale-arriba{to{opacity:0;transform:translateY(-20px)}}
+
+/* Aviso de clave o conexión: solo en el panel */
+#sin-conexion{display:none}
+body.control.desconectado #sin-conexion{display:block;position:sticky;top:0;z-index:9;font:700 14px var(--fuente);color:#fff;background:var(--rojo);padding:6px 10px;text-align:center}
+
+/* ?captura: sin animaciones (solo para fotos de prueba) */
+html.captura *,html.captura *:before,html.captura *:after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
