@@ -1,50 +1,70 @@
 <!doctype html>
 <html lang="es" class="transparente"><head><meta charset="utf-8"><title>Promo · Franja</title>
-<link rel="stylesheet" href="../comun/promo.css?v=2">
+<link rel="stylesheet" href="../comun/promo.css?v=3">
 <style>
 html,body{background:transparent}
-/* Franja inferior (lower third) centrada */
-.franja{position:absolute;left:50%;bottom:36px;width:1320px;height:78px;display:flex;align-items:center;gap:20px;padding:0 16px 0 22px;
-  transform:translateX(-50%) translateY(24px);opacity:0;transition:opacity .45s var(--sale),transform .45s var(--sale)}
-.franja.ver{opacity:1;transform:translateX(-50%);transition:opacity .7s var(--entra),transform .7s var(--entra)}
-.franja .logo{flex:none;height:46px;width:auto}
-.franja .etiqueta{flex:none;font-size:18px}
-.franja .txt{flex:1;min-width:0;font-weight:600;font-size:31px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto)}
-.franja .txt.entra{animation:entra-abajo .6s var(--entra) backwards}
-.franja .qr{width:62px;height:62px;padding:4px}
-.franja .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
-.franja .tiempo i{display:block;height:100%;background:var(--rojo);width:0}
+/* Barra inferior que se desplaza sin parar (mismas medidas que la barra del torneo en /live, colores de la app).
+   --u escala todo con el ancho de la fuente (pensado para 1920 px). */
+.barra{--u:calc(100vw / 1920);position:fixed;left:0;right:0;bottom:0;width:100vw;height:calc(96 * var(--u));display:flex;align-items:stretch;
+  background:rgba(17,17,17,.95);border-top:calc(3 * var(--u)) solid var(--rojo);
+  transform:translateY(105%);transition:transform .45s var(--sale)}
+.barra.ver{transform:none;transition:transform .7s var(--entra)}
+.barra .etq{flex:none;display:flex;align-items:center;gap:calc(14 * var(--u));padding:0 calc(26 * var(--u)) 0 calc(20 * var(--u));
+  background:linear-gradient(90deg,#1d1d1d,#141414);border-right:calc(3 * var(--u)) solid var(--amarillo);position:relative}
+.barra .etq:after{content:"";position:absolute;left:0;top:0;width:calc(14 * var(--u));height:calc(14 * var(--u));border-left:calc(2 * var(--u)) solid var(--rojo);border-top:calc(2 * var(--u)) solid var(--rojo)}
+.barra .logo{height:calc(62 * var(--u));width:auto}
+.barra .nombre{font-weight:700;font-size:calc(32 * var(--u));line-height:.95;text-transform:uppercase;color:var(--blanco)}
+.barra .nombre span{display:block;font-weight:700;font-size:calc(17 * var(--u));letter-spacing:.18em;color:var(--amarillo)}
+.barra .pista{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.barra .cinta{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform}
+.barra .item{display:inline-flex;align-items:center;gap:calc(22 * var(--u));padding:0 calc(36 * var(--u));font-weight:600;font-size:calc(30 * var(--u));color:var(--texto)}
+.barra .item:before{content:"";flex:none;width:calc(12 * var(--u));height:calc(12 * var(--u));background:var(--rojo);transform:rotate(45deg)}
+.barra .item b{color:var(--amarillo);font-weight:700}
+.barra .fin{flex:none;display:flex;align-items:center;gap:calc(12 * var(--u));padding:0 calc(16 * var(--u)) 0 calc(18 * var(--u));border-left:calc(1 * var(--u)) solid var(--linea)}
+.barra .fin .t{font-weight:700;font-size:calc(17 * var(--u));line-height:1.1;text-transform:uppercase;text-align:right;color:var(--blanco)}
+.barra .fin .t span{display:block;color:var(--tenue);font-weight:600;letter-spacing:.06em}
+.barra .qr{width:calc(76 * var(--u));height:calc(76 * var(--u));padding:calc(4 * var(--u))}
 </style></head>
 <body class="transparente">
-<div id="franja" class="franja hud">
-  <img class="logo" src="../comun/img/logo-wlp.png" alt="" onerror="this.remove()">
-  <span class="etiqueta">Organizadores</span>
-  <div class="txt" id="txt"></div>
-  <div class="qr" id="qr"></div>
-  <div class="tiempo"><i id="tiempo"></i></div>
+<div id="barra" class="barra">
+  <div class="etq">
+    <img class="logo" src="../comun/img/logo-wlp.png" alt="" onerror="this.remove()">
+    <div class="nombre"><span>Para organizadores</span>War League Planner</div>
+  </div>
+  <div class="pista"><div class="cinta" id="cinta"></div></div>
+  <div class="fin"><div class="t">Gratis en<span>Google Play</span></div><div class="qr" id="qr"></div></div>
 </div>
-<script src="../comun/promo.js?v=2"></script>
+<script src="../comun/promo.js?v=3"></script>
 <script>
 $('#qr').innerHTML = qrHtml(PLAY_URL);
-let estado = null, indice = -1;
-// La frase depende de la hora: si recargas la fuente, sigue donde iba.
-function tick() {
+let estado = null, firma = '';
+
+// Desplazamiento continuo: el contenido va duplicado para que la vuelta no se note.
+let x = 0, ultimoTs = 0;
+function paso(ts) {
+  const el = $('#cinta');
+  const dt = ultimoTs ? Math.min(0.1, (ts - ultimoTs) / 1000) : 0;
+  ultimoTs = ts;
+  const mitad = el.scrollWidth / 2;
+  if (mitad > 0 && !document.documentElement.classList.contains('captura')) {
+    x = (x + 120 * (innerWidth / 1920) * dt) % mitad; // 120 px por segundo, como en el torneo
+    el.style.transform = `translateX(${-x}px)`;
+  }
+  requestAnimationFrame(paso);
+}
+
+function pintar() {
   if (!estado || !MSG) return;
-  const f = $('#franja');
-  f.classList.toggle('ver', estado.franja?.ver !== false);
+  $('#barra').classList.toggle('ver', estado.franja?.ver !== false);
   const frases = MSG.frases || [];
-  if (!frases.length) return;
-  const ms = Math.max(5, estado.config.franjaSeg || 12) * 1000, ahora = Date.now();
-  const i = Math.floor(ahora / ms) % frases.length;
-  $('#tiempo').style.width = ((ahora % ms) / ms * 100) + '%';
-  if (i !== indice) {
-    indice = i;
-    const t = $('#txt');
-    t.classList.remove('entra'); void t.offsetWidth;
-    t.innerHTML = conNegrita(frases[i]); t.classList.add('entra');
+  const nueva = JSON.stringify(frases);
+  if (nueva !== firma) {
+    firma = nueva;
+    const items = frases.map((f) => `<span class="item"><span>${conNegrita(f)}</span></span>`).join('');
+    $('#cinta').innerHTML = items + items;
   }
 }
-conectar((nuevo) => { estado = nuevo; tick(); });
-setInterval(tick, 200);
+conectar((nuevo) => { estado = nuevo; pintar(); });
+requestAnimationFrame(paso);
 </script>
 </body></html>
