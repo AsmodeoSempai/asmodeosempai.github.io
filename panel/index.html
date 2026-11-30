@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Panel de control</title>
+<script>
+// Dirección retirada: quien tenga en caché la redirección vieja llega aquí. «v» evita la copia en caché (y un bucle).
+const p = new URLSearchParams(location.search);
+p.set('v', '3');
+location.replace((location.hash === '#promo' ? '../promo/control/?' : '../copa/control/?') + p);
+</script></head><body></body></html>
