@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>if (self === top) location.replace('../../panel/' + location.search + '#promo');</script>
 <title>Control · Promo organizadores</title>
 <link rel="stylesheet" href="../comun/promo.css?v=3">
 <style>
@@ -39,8 +38,14 @@ label input,label select{margin-top:3px}
   opacity:0;transform:translateY(10px);transition:opacity .25s ease-in,transform .25s ease-in;pointer-events:none}
 #toast.ver{opacity:1;transform:none;transition:opacity .3s var(--entra),transform .3s var(--entra)}
 #toast.error{background:var(--rojo);color:#fff}
+.tabs{display:flex}.tabs a{flex:1;text-align:center;font:700 16px var(--fuente);text-transform:uppercase;text-decoration:none;color:#A3A3A3;background:#1c1c1c;border-bottom:3px solid #333;padding:10px 4px}
+.tabs a.sel{color:#fff;background:#262626;border-color:#FFB703}
+details.sec>summary{cursor:pointer;font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+*{transition:none!important;animation:none!important}
 </style></head>
 <body class="control">
+<div class="tabs"><a data-ir="../../copa/control/">Tanque Dragón</a><a data-ir="../../promo/control/" class="sel">Promo</a></div>
+<script>document.querySelectorAll('[data-ir]').forEach((a) => { a.href = a.dataset.ir + location.search; });</script>
 <div class="resumen">
   <div class="t">Promo · organizadores</div>
   <div class="s" id="r-s">Conectando…</div>
@@ -56,11 +61,11 @@ label input,label select{margin-top:3px}
   <div class="nota">«Cómo ser creador» y el cierre duran el doble.</div>
 </div>
 
-<div class="sec">
-  <h2>Tarjetas activas</h2>
+<details class="sec">
+  <summary>Tarjetas activas</summary>
   <div id="tarjetas"></div>
   <div class="nota">Los textos se editan en promo/comun/mensajes.json.</div>
-</div>
+</details>
 
 <div class="sec">
   <h2>Banner en gameplay <span id="g-prox"></span></h2>
@@ -87,15 +92,16 @@ label input,label select{margin-top:3px}
   <div class="nota">El texto avanza sin parar. Las frases se editan en promo/comun/mensajes.json (frases).</div>
 </div>
 
-<div class="sec">
-  <h2>Discord</h2>
+<details class="sec">
+  <summary>Discord</summary>
   <label>Link de invitación<input id="discord" type="url" maxlength="80" spellcheck="false" placeholder="https://discord.gg/..."></label>
   <div class="fila"><button id="guardar-discord">Guardar link</button></div>
   <div class="nota">El QR del cierre se rehace solo con el link nuevo.</div>
-</div>
+</details>
 
 <div id="toast"></div>
-<script src="../comun/promo.js?v=3"></script>
+<script>window.CADA_PANEL = 2000;</script>
+<script src="../comun/promo.js?v=4"></script>
 <script>
 let estado = null, ocupado = false;
 function toast(txt, error = false) {
@@ -181,6 +187,6 @@ function cadaRato() {
   $('#g-estado').style.color = bn.activo ? 'var(--amarillo)' : '';
 }
 conectar((nuevo) => { estado = nuevo; pintar(); cadaRato(); });
-setInterval(cadaRato, 250);
+setInterval(cadaRato, 1000);
 </script>
 </body></html>

@@ -149,7 +149,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_JB3Fy272a8T03Pipj7sExA_ecHOXT44'; // c
 const CLAVE = PARAMS.get('clave') || '';
 // Solo para pruebas en el PC: ?api=http://localhost:8787 (ignorado fuera de localhost)
 const API = (ES_LOCAL && PARAMS.get('api')) || SUPABASE_URL + '/rest/v1/rpc';
-const CADA_MS = 1000;
+const CADA_MS = window.CADA_PANEL || 1000; // los paneles consultan más lento
 
 async function llamar(funcion, cuerpo) {
   const res = await fetch(`${API}/${funcion}`, {

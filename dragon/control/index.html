@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>if (self === top) location.replace('../../panel/' + location.search + '#dragon');</script>
 <title>Control · Tanque Dragón</title>
 <link rel="stylesheet" href="../comun/comun.css?v=1">
 <style>
@@ -40,8 +39,14 @@ label input,label select{margin-top:3px}
   opacity:0;transform:translateY(10px);transition:opacity .25s ease-in,transform .25s ease-in;pointer-events:none;z-index:10}
 #toast.ver{opacity:1;transform:none;transition:opacity .3s var(--entra),transform .3s var(--entra)}
 #toast.error{background:var(--rojo);color:#fff}
+.tabs{display:flex}.tabs a{flex:1;text-align:center;font:700 16px var(--fuente);text-transform:uppercase;text-decoration:none;color:#A3A3A3;background:#1c1c1c;border-bottom:3px solid #333;padding:10px 4px}
+.tabs a.sel{color:#fff;background:#262626;border-color:#FFB703}
+details.sec>summary{cursor:pointer;font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+*{transition:none!important;animation:none!important}
 </style></head>
 <body class="control">
+<div class="tabs"><a data-ir="../../copa/control/" class="sel">Tanque Dragón</a><a data-ir="../../promo/control/">Promo</a></div>
+<script>document.querySelectorAll('[data-ir]').forEach((a) => { a.href = a.dataset.ir + location.search; });</script>
 <div class="resumen">
   <div class="t" id="r-t">Tanque Dragón</div>
   <div class="s num" id="r-s">Conectando…</div>
@@ -87,8 +92,8 @@ label input,label select{margin-top:3px}
   <div class="fila"><button id="cuenta">Reiniciar cuenta «Empezando»</button></div>
 </div>
 
-<div class="sec">
-  <h2>Configuración</h2>
+<details class="sec">
+  <summary>Configuración</summary>
   <div class="dos">
     <label>Empezando (min)<input type="number" min="1" max="180" data-cfg="empezandoMin"></label>
     <label>Primer aviso (min)<input type="number" min="0" max="120" data-cfg="avisoPrimeroMin"></label>
@@ -104,10 +109,11 @@ label input,label select{margin-top:3px}
   <label>Mensaje de pausa<input type="text" maxlength="60" data-cfg="mensajePausa" placeholder="Vuelvo enseguida"></label>
   <div class="fila"><button id="guardar">Guardar</button></div>
   <div class="nota" id="nota-guardar">Lo que escribes no se borra hasta que pulses Guardar.</div>
-</div>
+</details>
 <div id="toast"></div>
 
-<script src="../comun/comun.js?v=1"></script>
+<script>window.CADA_PANEL = 2000;</script>
+<script src="../comun/comun.js?v=2"></script>
 <script>
 let estado = null, etapaElegida = null; // null = seguir la etapa actual
 const sucios = new Set();

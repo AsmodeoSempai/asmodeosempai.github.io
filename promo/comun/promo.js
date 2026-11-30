@@ -159,7 +159,7 @@ async function conectar(alCambiar) {
       document.body.classList.remove('desconectado');
       const json = JSON.stringify(estado);
       if (json !== ultimoJson) { ultimoJson = json; alCambiar(estado); }
-      setTimeout(tick, 1000);
+      setTimeout(tick, window.CADA_PANEL || 1000);
     } catch (e) {
       if (e.claveMala) { mostrarAvisoClave('Overlay privado: la clave del link no es válida.'); return; }
       errores++;
