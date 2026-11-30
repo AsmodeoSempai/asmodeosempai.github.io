@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Promo · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+.cab{position:absolute;left:70px;right:70px;top:48px;display:flex;align-items:center;gap:22px}
+.cab img{height:76px;width:76px;object-fit:contain}
+.cab .kick{font-weight:600;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.cab h1{font-weight:700;font-size:62px;line-height:1;text-transform:uppercase;color:var(--blanco)}
+.cols{position:absolute;left:70px;right:70px;top:175px;bottom:60px;display:grid;gap:28px}
+.cols.doble{grid-template-columns:1fr 1fr}
+.col{padding:30px 34px;display:flex;flex-direction:column}
+.col h2{font-weight:700;font-size:62px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:12px}
+.col .sub{font-weight:600;font-size:32px;color:var(--amarillo);margin-top:8px;line-height:1.1}
+.col ul{list-style:none;display:grid;gap:11px;font-size:29px;line-height:1.17;margin-top:22px}
+.col li{display:flex;gap:14px;align-items:baseline}
+.col li:before{content:"";flex:none;width:10px;height:10px;background:var(--rojo);transform:translateY(-3px) rotate(45deg)}
+.col li b{color:var(--blanco)}
+.base{margin-top:auto;display:flex;gap:24px;align-items:center;padding-top:16px}
+.base .qr{width:210px;height:210px}
+.base .cta{font-weight:700;font-size:38px;line-height:1.05;color:var(--blanco);text-transform:uppercase}
+.base .url{font-weight:600;font-size:26px;color:var(--amarillo);margin-top:8px}
+.divs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.divs div{padding:10px 12px;background:rgba(255,255,255,.05);border-left:3px solid var(--rojo)}
+.divs b{display:block;font-size:26px;color:var(--blanco);font-weight:700;line-height:1.05}
+.divs span{font-size:22px;line-height:1.1;display:block}
+.divs em{font-style:normal;font-weight:700;font-size:23px;color:var(--amarillo)}
+</style></head>
+<body>
+<div class="fondo-hud"><img src="../comun/img/portada.jpg" alt="" onerror="this.remove()"></div>
+<div class="cab anim"><img src="../comun/img/logo-wlp.png" alt="" onerror="this.remove()"><div><div class="kick">Comunidad War League Planner</div><h1>Juega <span class="rojo">con nosotros</span></h1></div></div>
+<div class="cols doble anim anim-1" id="cols"></div>
+<script src="../comun/comun.js?v=1"></script>
+<script>
+function creadoresHtml() {
+  return `<section class="col hud"><div><span class="etiqueta">Creadores de torneos</span></div>
+    <h2>Crea tus torneos</h2>
+    <div class="sub">Gratis en War League Planner</div>
+    <ul>
+      <li><span><b>La llave se arma sola</b>, con sembrados. Tú solo organizas.</span></li>
+      <li><span><b>Resultados con foto:</b> el rival confirma y la llave avanza sola</span></li>
+      <li><span><b>Tu Discord en tu torneo:</b> tu comunidad crece</span></li>
+      <li><span>Menú → <b>Solicitar ser creador de torneo</b> → formulario → <b>Enviar solicitud</b></span></li>
+      <li><span>Te contactan por <b>Discord</b></span></li>
+    </ul>
+    <div class="base"><div class="qr"><img src="../comun/qr-play.svg" alt=""></div><div>
+      <div class="cta">Pide ser creador</div>
+      <div class="url">War League Planner en Google Play<br>discord.gg/eChkZZNhk</div>
+    </div></div></section>`;
+}
+function alasHtml() {
+  return `<section class="col hud"><div><span class="etiqueta">Liga 1v1 · Temporada 1</span></div>
+    <h2>Alas de Acero</h2>
+    <div class="sub">Una partida por semana · 3 meses · top 8 a playoffs en stream</div>
+    <div class="divs">
+      <div><b>Bronce</b><span>Hélices</span><em>1.0–6.3</em></div>
+      <div><b>Plata</b><span>Jets Clásicos</span><em>6.7–10.3</em></div>
+      <div><b>Oro</b><span>Top Tier</span><em>10.7+</em></div>
+    </div>
+    <ul>
+      <li><span>Cada división parte con <b>30 pilotos</b></span></li>
+      <li><span>Campeón <b>5.000</b> · 2.º <b>2.500</b> · 3.º y 4.º <b>1.000</b> Águilas</span></li>
+      <li><span>5.º a 8.º: <b>Skilled Pilot Pack</b></span></li>
+    </ul>
+    <div class="base"><div class="qr"><img src="../comun/qr-play.svg" alt=""></div><div>
+      <div class="cta">Descarga la app</div>
+      <div class="url">War League Planner en Google Play<br>¿iPhone? Úsala en el PC con BlueStacks</div>
+    </div></div></section>`;
+}
+poner('#cols', alasHtml() + creadoresHtml());
+// Esta escena no usa datos privados, pero revisa la clave para avisar si el link está malo.
+conectar(() => {});
+</script>
+</body></html>

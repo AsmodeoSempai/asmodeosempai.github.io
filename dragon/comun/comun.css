@@ -1,0 +1,63 @@
+@font-face{font-family:Rajdhani;font-weight:500;src:url(fonts/rajdhani-500.woff2) format('woff2')}
+@font-face{font-family:Rajdhani;font-weight:600;src:url(fonts/rajdhani-600.woff2) format('woff2')}
+@font-face{font-family:Rajdhani;font-weight:700;src:url(fonts/rajdhani-700.woff2) format('woff2')}
+
+:root{
+  --fondo:#111111; --rojo:#D62828; --amarillo:#FFB703; --blanco:#FFFFFF; --texto:#ECECEC;
+  --tenue:#A3A3A3; --panel:rgba(17,17,17,.88); --linea:rgba(255,255,255,.16);
+  --entra:cubic-bezier(.16,1,.3,1);   /* ease-out */
+  --sale:cubic-bezier(.7,0,.84,0);    /* ease-in */
+  --fuente:Rajdhani,"Bahnschrift","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:var(--fuente);font-weight:500;color:var(--texto);background:var(--fondo)}
+body.transparente{background:transparent}
+
+/* El color va en esta capa (y no solo en body) porque el CSS por defecto de OBS deja el body transparente */
+.fondo-hud{position:absolute;inset:0;pointer-events:none;background:var(--fondo);overflow:hidden}
+.fondo-hud img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;filter:blur(16px);transform:scale(1.06)}
+.fondo-hud:after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),radial-gradient(ellipse at center,transparent 35%,rgba(17,17,17,.82));
+  background-size:120px 120px,120px 120px,100% 100%}
+
+.hud{position:relative;background:var(--panel);border:1px solid var(--linea)}
+.hud:before,.hud:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--rojo);pointer-events:none}
+.hud:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.hud:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+
+.k{font-weight:600;font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--tenue)}
+.rojo{color:var(--rojo)} .amarillo{color:var(--amarillo)} .blanco{color:var(--blanco)}
+.num{font-variant-numeric:tabular-nums}
+.etiqueta{display:inline-block;background:var(--rojo);color:#fff;font-weight:700;font-size:16px;letter-spacing:.14em;padding:3px 10px;text-transform:uppercase}
+.linea-roja{height:2px;background:linear-gradient(90deg,transparent,var(--rojo),transparent)}
+
+.barra{height:8px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.barra i{position:absolute;left:0;top:0;bottom:0;background:var(--rojo);transition:width .6s var(--entra)}
+.barra.completa i{background:var(--amarillo)}
+
+/* Casillas de etapa: hechas en rojo, la actual con borde amarillo, la última con estrella */
+.casillas{display:grid;grid-template-columns:repeat(var(--etapas,6),1fr);gap:5px}
+.casillas span{height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
+  color:var(--tenue);background:rgba(255,255,255,.07);border:1px solid var(--linea);transition:background .4s var(--entra)}
+.casillas span.estrella{color:var(--amarillo)}
+.casillas span.hecha{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.casillas span.actual{border:2px solid var(--amarillo);color:var(--blanco)}
+
+.qr{background:#fff;padding:6px;flex:none}
+.qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+
+/* Tarjeta de promoción con QR */
+.promo{display:flex;gap:18px;align-items:center;padding:16px 20px}
+.promo .qr{width:124px;height:124px}
+.promo b{display:block;font-size:30px;font-weight:700;color:var(--blanco);text-transform:uppercase;line-height:1.05;margin-top:7px}
+.promo p{font-size:20px;line-height:1.22;margin-top:5px}
+.promo p em{font-style:normal;color:var(--amarillo);font-weight:700}
+
+@keyframes entra-abajo{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.anim{animation:entra-abajo .8s var(--entra) backwards}
+.anim-1{animation-delay:.1s}.anim-2{animation-delay:.2s}.anim-3{animation-delay:.3s}.anim-4{animation-delay:.45s}.anim-5{animation-delay:.6s}
+
+/* Aviso de desconexión: solo se ve en el panel de control, nunca en el stream */
+#sin-conexion{display:none}
+body.control.desconectado #sin-conexion{display:block;position:sticky;top:0;z-index:9;font:700 14px var(--fuente);color:#fff;background:var(--rojo);padding:6px 10px;text-align:center}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Empezando · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+.centro{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center}
+.centro .k{font-size:24px;color:var(--amarillo)}
+h1{font-weight:700;font-size:112px;text-transform:uppercase;color:var(--blanco);line-height:1;margin-top:10px}
+.linea-roja{width:560px;margin-top:20px}
+.reloj{font-weight:700;font-size:210px;color:var(--blanco);line-height:1;margin-top:24px}
+.reloj.cero{color:var(--amarillo)}
+.sub{font-weight:600;font-size:32px;margin-top:12px;letter-spacing:.04em}
+.caja{position:absolute;left:60px;bottom:60px;width:1250px;height:170px;padding:18px 26px}
+.datos{display:flex;justify-content:space-between;gap:20px}
+.datos .v{font-weight:700;font-size:36px;color:var(--blanco);margin-top:1px;white-space:nowrap}
+.caja .barra{margin-top:14px}
+.tarjeta{position:absolute;right:60px;bottom:60px;width:510px;height:170px;padding:12px 16px}
+.tarjeta .qr{width:132px;height:132px}
+.tarjeta b{font-size:25px}.tarjeta p{font-size:18px}.tarjeta .etiqueta{font-size:14px}
+</style></head>
+<body>
+<div class="fondo-hud"><img src="../comun/img/portada.jpg" alt="" onerror="this.remove()"></div>
+<div class="centro">
+  <div class="k anim">War Thunder · Evento Tanque Dragón</div>
+  <h1 class="anim anim-1" id="titulo">El stream <span class="rojo">empieza</span> en</h1>
+  <div class="linea-roja anim anim-2"></div>
+  <div class="reloj num anim anim-2" id="reloj">--:--</div>
+  <div class="sub anim anim-3">Rumbo al <span class="amarillo">T-34-85 (TPO-50)</span></div>
+</div>
+<div class="caja hud anim anim-4">
+  <div class="datos">
+    <div><div class="k">Día</div><div class="v num" id="c-dia">–</div></div>
+    <div><div class="k">Etapa de hoy</div><div class="v num" id="c-etapa">–</div></div>
+    <div><div class="k">Listas</div><div class="v num" id="c-listas">–</div></div>
+    <div><div class="k">Puntos de la etapa</div><div class="v num" id="c-pts">–</div></div>
+    <div><div class="k" id="c-cambio-k">Cambio de etapa</div><div class="v num" id="c-cambio">–</div></div>
+  </div>
+  <div class="barra" id="c-barra"><i style="width:0"></i></div>
+</div>
+<div class="tarjeta promo hud anim anim-5" id="promo"></div>
+<script src="../comun/comun.js?v=1"></script>
+<script>
+let estado = null, objetivo = null, cuentaN = null, usaPanel = false;
+const carga = Date.now();
+
+function pintar() {
+  poner('#promo', promoRotativa());
+  if (!estado) return;
+  if (!usaPanel) objetivo = carga + estado.config.empezandoMin * 60000;
+  const falta = objetivo - Date.now(), r = $('#reloj');
+  if (falta > 0) {
+    poner(r, fmtDuracion(falta, false), 'textContent');
+    r.classList.remove('cero');
+    poner('#titulo', 'El stream <span class="rojo">empieza</span> en');
+  } else {
+    poner(r, '¡Ya!', 'textContent');
+    r.classList.add('cero');
+    poner('#titulo', 'Estamos <span class="rojo">por partir</span>');
+  }
+  const ev = calcularEvento(), e = ev.etapa, pts = puntosDe(estado, e), h = etapaHecha(estado, e);
+  poner('#c-dia', ev.fase === 'antes' ? 'Pronto' : `${ev.dia} / ${DIAS}`, 'textContent');
+  poner('#c-etapa', `${e === EVENTO.etapas ? '★ ' : ''}${e} / ${EVENTO.etapas}`, 'textContent');
+  poner('#c-listas', `${etapasHechas(estado)} / ${EVENTO.etapas}`, 'textContent');
+  poner('#c-pts', h ? 'Lista ✓' : `${fmtPuntos(pts)} / ${fmtPuntos(EVENTO.meta)}`, 'textContent');
+  poner('#c-cambio-k', ev.fase === 'antes' ? 'El evento parte en' : e === EVENTO.etapas ? 'El evento termina en' : 'Cambio de etapa', 'textContent');
+  poner('#c-cambio', ev.fase === 'despues' ? 'Terminado' : fmtDuracion(ev.restante), 'textContent');
+  $('#c-barra').classList.toggle('completa', h);
+  $('#c-barra i').style.width = (h ? 100 : Math.min(100, pts / EVENTO.meta * 100)) + '%';
+}
+conectar((nuevo) => {
+  // Si al abrir ya hay una cuenta lanzada desde el panel y sigue corriendo, se usa esa.
+  if (cuentaN === null && nuevo.cuenta.fin > Date.now()) { usaPanel = true; objetivo = nuevo.cuenta.fin; }
+  if (cuentaN !== null && nuevo.cuenta.n > cuentaN) { usaPanel = true; objetivo = nuevo.cuenta.fin; }
+  cuentaN = nuevo.cuenta.n;
+  estado = nuevo;
+  pintar();
+});
+cadaSegundo(pintar);
+</script>
+</body></html>

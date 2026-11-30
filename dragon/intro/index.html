@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Intro · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+.diapo{position:absolute;inset:0;padding:70px 110px 120px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transform:translateX(60px);pointer-events:none;transition:opacity .45s var(--sale),transform .45s var(--sale)}
+.diapo.antes{transform:translateX(-60px)}
+.diapo.activa{opacity:1;transform:none;transition:opacity .8s var(--entra) .25s,transform .8s var(--entra) .25s}
+.diapo>*{position:relative}
+.kick{font-weight:600;font-size:26px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.grande{font-weight:700;font-size:150px;line-height:.92;text-transform:uppercase;color:var(--blanco);margin-top:14px}
+.titulo{font-weight:700;font-size:80px;line-height:1;text-transform:uppercase;color:var(--blanco);margin-top:8px}
+.texto{font-size:34px;line-height:1.3;max-width:1300px;margin-top:24px}
+.texto b{color:var(--blanco);font-weight:700}
+.linea-roja{width:600px;margin-top:28px;background:linear-gradient(90deg,var(--rojo),transparent)}
+.diapo>img.portada-borrosa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;filter:blur(22px)}
+.diapo>img.portada-img{position:absolute;right:90px;top:250px;width:940px;height:530px;border:1px solid var(--linea)}
+.chips{display:flex;gap:20px;margin-top:36px;flex-wrap:wrap}
+.chip{padding:18px 26px;flex:1}
+.chip .v{font-weight:700;font-size:42px;color:var(--blanco);margin-top:4px;line-height:1.05}
+.chip .s{font-size:25px;margin-top:4px}
+.fechas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px;margin-top:22px}
+.fechas div{padding:14px;text-align:center}
+.fechas b{display:block;font-size:31px;color:var(--blanco);font-weight:700}
+.fechas span{font-size:20px;color:var(--amarillo);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+.paso{padding:24px 26px;min-height:250px}
+.paso .n{position:absolute;right:20px;top:4px;font-weight:700;font-size:110px;line-height:1;color:rgba(214,40,40,.22)}
+.paso .p{font-weight:700;font-size:40px;color:var(--blanco);text-transform:uppercase;line-height:1.05;position:relative;padding-right:60px}
+.paso .d{font-size:28px;line-height:1.26;margin-top:12px;position:relative}
+.paso .d b{color:var(--amarillo)}
+.tabla{margin-top:22px;width:100%;border-collapse:collapse;font-size:30px;background:var(--panel)}
+.tabla th{font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);text-align:left;padding:7px 18px;border-bottom:1px solid var(--rojo)}
+.tabla td{padding:9px 18px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.tabla td:first-child{font-weight:700;color:var(--blanco)}
+.tabla tr.actual td{background:rgba(214,40,40,.18)}
+.tabla .premio-t{white-space:normal;font-size:24px;line-height:1.05}
+.est{font-weight:700;text-transform:uppercase;font-size:24px;letter-spacing:.06em;color:var(--tenue)}
+.est.Lista{color:var(--amarillo)}.est.En{color:var(--blanco)}.est.Pendiente{color:#FF6B6B}
+.premios{display:grid;grid-template-columns:repeat(var(--etapas),1fr);gap:14px;margin-top:34px}
+.premio{padding:16px 14px;min-height:440px;display:flex;flex-direction:column}
+.premio .n{font-weight:700;font-size:20px;letter-spacing:.12em;color:var(--rojo);text-transform:uppercase}
+.premio .vis{height:190px;display:flex;align-items:center;justify-content:center;margin:12px 0}
+.premio .vis img{max-width:100%;max-height:190px;object-fit:contain}
+.premio .icono{width:112px;height:112px;color:var(--tenue)}
+.premio .p{font-weight:700;font-size:30px;color:var(--blanco);text-transform:uppercase;line-height:1.03}
+.premio .d{font-size:21px;color:var(--texto);margin-top:7px;line-height:1.14}
+.premio.estrella{border-color:var(--amarillo);background:rgba(255,183,3,.09)}
+.premio.estrella .p{color:var(--amarillo)}
+.premio.estrella .vis img{object-fit:cover;width:100%;height:190px}
+.partes{display:grid;grid-template-columns:860px 1fr;gap:34px;align-items:center;margin-top:26px}
+.foto{width:100%;aspect-ratio:940/530;object-fit:cover;display:block;border:1px solid var(--linea)}
+.lista{list-style:none;display:grid;gap:13px;font-size:30px;line-height:1.2}
+.lista li{display:flex;gap:16px;align-items:baseline}
+.lista li:before{content:"";flex:none;width:12px;height:12px;background:var(--rojo);transform:translateY(-3px) rotate(45deg)}
+.lista b{color:var(--blanco)}
+.datos3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.pieza{padding:24px 26px;min-height:470px}
+.pieza .n{font-weight:700;font-size:20px;letter-spacing:.14em;color:var(--rojo);text-transform:uppercase}
+.pieza .p{font-weight:700;font-size:42px;color:var(--blanco);text-transform:uppercase;line-height:1.03;margin-top:6px}
+.pieza .d{font-size:28px;line-height:1.25;margin-top:14px}
+.pieza .d b{color:var(--amarillo)}
+.comunidad{display:grid;gap:26px;margin-top:36px}
+.comunidad.doble{grid-template-columns:1fr 1fr}
+.com{padding:28px;display:flex;flex-direction:column;gap:18px;min-height:450px}
+.com .qr{width:220px;height:220px}
+.com .fila{display:flex;gap:24px;align-items:center}
+.com .p{font-weight:700;font-size:48px;line-height:1;color:var(--blanco);text-transform:uppercase;margin-top:8px}
+.com .d{font-size:28px;line-height:1.25}
+.com .d b{color:var(--amarillo)}
+.texto.chico{font-size:27px;max-width:none}
+.fila-dc{display:flex;align-items:center;gap:20px;margin-top:18px}
+.fila-dc .qr{width:120px;height:120px}
+.pie{position:absolute;left:110px;right:110px;bottom:42px;display:flex;align-items:center;gap:24px}
+.pie .k{font-size:18px}
+.pie .marcas{display:flex;gap:6px;width:420px}
+.pie .marcas span{flex:1;height:5px;background:rgba(255,255,255,.14)}
+.pie .marcas span.on{background:var(--rojo)}
+</style></head>
+<body>
+<div class="fondo-hud"></div>
+<div id="diapos"></div>
+<div class="pie"><span class="k num" id="contador">01 / 09</span><div class="marcas" id="marcas"></div><span class="k" style="margin-left:auto">Rumbo al T-34-85 (TPO-50) · Tanque Dragón</span></div>
+<script src="../comun/comun.js?v=1"></script>
+<script>
+const fechaHora = (ts) => `${fmtFechaCorta(ts)} · ${fmtHora(ts)}`;
+const DIAPOS = [
+  // 1 — Portada
+  () => `${imgOpcional('portada.jpg', 'portada-borrosa')}${imgOpcional('portada.jpg', 'portada-img')}
+    <div class="kick">War Thunder · Evento terrestre</div>
+    <div class="grande">Tanque<br><span class="rojo">Dragón</span></div>
+    <div class="linea-roja"></div>
+    <div class="texto">Vamos por el<br><b>T-34-85 (TPO-50)</b></div>`,
+
+  // 2 — Fechas
+  () => `<div class="kick">Fechas · hora de Chile</div>
+    <div class="titulo">${DIAS} días, <span class="rojo">${EVENTO.etapas} etapas</span></div>
+    <div class="chips">
+      <div class="chip hud"><div class="k">Empieza</div><div class="v">${fechaHora(EVENTO.inicio)}</div></div>
+      <div class="chip hud"><div class="k">Termina</div><div class="v">${fechaHora(EVENTO.fin)}</div></div>
+    </div>
+    <div class="texto">La etapa cambia <b>cada dos días a las ${fmtHora(EVENTO.inicio)}</b>:</div>
+    <div class="fechas">${ETAPAS.slice(1).map((n) => `<div class="hud"><span>Etapa ${n === EVENTO.etapas ? '★ ' : ''}${n}</span><b>${fmtFechaCorta(EVENTO.inicioEtapa(n))}</b></div>`).join('')}</div>`,
+
+  // 3 — Cómo sumar puntos
+  () => `<div class="kick">Lo importante</div>
+    <div class="titulo">Cómo sumar <span class="rojo">puntos</span></div>
+    <div class="pasos">
+      <div class="paso hud"><div class="n">1</div><div class="p">Batallas terrestres</div><div class="d">Con vehículos de <b>Rango III o superior</b>, en Arcade, Realista o Simulador.</div></div>
+      <div class="paso hud"><div class="n">2</div><div class="p">Termina la batalla</div><div class="d">Los puntos llegan <b>al final</b> y dependen del modo y del rango máximo del vehículo. El multiplicador sale en la tarea.</div></div>
+      <div class="paso hud"><div class="n">3</div><div class="p">Completa la etapa</div><div class="d"><b>${fmtPuntos(EVENTO.meta)} puntos</b> por etapa: <b>${fmtPuntos(EVENTO.meta * EVENTO.etapas)}</b> en total.</div></div>
+    </div>
+    <div class="texto">Los <b>vehículos de evento</b> de Rango I y II también suman.</div>`,
+
+  // 4 — Calendario con avance real
+  (estado, ev) => `<div class="kick">Calendario · mi avance</div>
+    <div class="titulo">Etapa por <span class="rojo">etapa</span></div>
+    <table class="tabla"><tr><th>Etapa</th><th>Abre</th><th>Premio</th><th>Puntos</th><th>Estado</th></tr>
+    ${ETAPAS.map((n) => {
+      const s = estadoEtapa(estado, n, ev), p = EVENTO.premios[n - 1];
+      return `<tr class="${ev.fase === 'durante' && n === ev.etapa ? 'actual' : ''}">
+        <td>${n === EVENTO.etapas ? '★ ' : ''}Etapa ${n}</td><td>${fechaHora(EVENTO.inicioEtapa(n))}</td>
+        <td class="premio-t">${p.t}</td>
+        <td class="num">${fmtPuntos(Math.min(puntosDe(estado, n), EVENTO.meta))} / ${fmtPuntos(EVENTO.meta)}</td>
+        <td><span class="est ${s}">${s}</span></td></tr>`;
+    }).join('')}</table>`,
+
+  // 5 — Premios
+  () => `<div class="kick">Recompensas</div>
+    <div class="titulo">Premios por <span class="rojo">etapa</span></div>
+    <div class="premios">${EVENTO.premios.map((p, i) => `<div class="premio hud ${i === EVENTO.etapas - 1 ? 'estrella' : ''}">
+      <div class="n">Etapa ${i + 1}</div><div class="vis">${imgPremio(p)}</div><div class="p">${p.t}</div><div class="d">${p.d}</div></div>`).join('')}</div>
+    <div class="texto chico"><b>El trofeo puede dar:</b> 50.000–100.000 Leones de Plata, potenciadores, Apuestas y Órdenes, 1–3 Respaldos Universales, un camuflaje o 1 día de Cuenta Premium.</div>`,
+
+  // 6 — El tanque
+  () => `<div class="kick">El premio · China · Premium · Rango III</div>
+    <div class="titulo">T-34-85 <span class="rojo">(TPO-50)</span></div>
+    <div class="partes">${imgOpcional('tanque1.jpg', 'foto')}
+      <ul class="lista">
+        <li><span>Tanque <b>medio premium</b></span></li>
+        <li><span><b>Cañón de 85 mm</b></span></li>
+        <li><span><b>Lanzallamas TPO-50</b>: 12 cargas de mezcla incendiaria</span></li>
+        <li><span>Contenedores <b>a los lados de la torreta</b>, unidos al mantelete</span></li>
+        <li><span><b>Suben y bajan</b> con el cañón</span></li>
+      </ul></div>`,
+
+  // 7 — Historia y cómo jugarlo
+  () => `<div class="kick">Historia y juego</div>
+    <div class="titulo">Cazador de <span class="rojo">SPG y antiaéreos</span></div>
+    <div class="partes">${imgOpcional('portada.jpg', 'foto')}
+      <ul class="lista">
+        <li><span>En los <b>años 50</b>, el T-34-85 seguía siendo una fuerza importante.</span></li>
+        <li><span>En <b>China</b> le agregaron lanzallamas de alto explosivo a los lados de la torreta.</span></li>
+        <li><span>Muy eficaz contra vehículos con <b>compartimento abierto</b>: SPG y antiaéreos.</span></li>
+        <li><span>Por lo demás, buen equilibrio entre <b>blindaje, movilidad y munición perforante</b>.</span></li>
+      </ul></div>`,
+
+  // 8 — Datos útiles
+  () => `<div class="kick">Datos útiles · hora de Chile</div>
+    <div class="titulo">Que no se te <span class="rojo">pase</span></div>
+    <div class="datos3">
+      <div class="pieza hud"><div class="n">Recompensas</div><div class="p">Se reclaman a mano</div><div class="d">Nombre de jugador → <b>Tanque Dragón</b> → <b>Recibir Recompensa</b>.<br><br>Tu progreso: apodo → <b>Logros</b> → <b>Tanque Dragón</b>.</div></div>
+      <div class="pieza hud"><div class="n">Comprar etapas</div><div class="p">Con Águilas</div><div class="d">Con <b>85 %</b> cuesta la mitad y con <b>95 %</b>, cinco veces menos.<br>30.000 puntos: <b>349 Águilas</b>.<br>33.500 puntos: <b>139 Águilas</b>.<br>Hasta el <b>${fechaHora(EVENTO.cupon)}</b>.</div></div>
+      <div class="pieza hud"><div class="n">Vender el cupón</div><div class="p">Mejora para el cupón</div><div class="d">Haz <b>500.000 puntos</b> de misión durante el evento y aplícala en el inventario con <b>Modificar</b>. El cupón se puede vender <b>6 días después</b>.<br>Vale hasta el <b>${fechaHora(EVENTO.cupon)}</b>.</div></div>
+    </div>`,
+
+  // 9 — Comunidad
+  () => `<div class="kick">Comunidad</div>
+    <div class="titulo">Juega <span class="rojo">con nosotros</span></div>
+    <div class="comunidad doble">
+      <div class="com hud"><div class="fila"><div class="qr"><img src="../comun/qr-play.svg" alt=""></div><div><span class="etiqueta">Liga 1v1</span><div class="p">Alas de Acero T1</div></div></div>
+      <div class="d">Bronce <b>1.0–6.3</b> · Plata <b>6.7–10.3</b> · Oro <b>10.7+</b>.<br>Campeón de división: <b>5.000 Águilas de Oro</b>.<br>En War League Planner. ¿iPhone? Úsala en el PC con <b>BlueStacks</b>.</div></div>
+      <div class="com hud"><div class="fila"><div class="qr"><img src="../comun/qr-play.svg" alt=""></div><div><span class="etiqueta">Organiza</span><div class="p">Crea tus torneos en War League Planner</div></div></div>
+      <div class="d">La llave se arma sola. <b>Tú solo organizas.</b><br>Resultados con foto: <b>menos discusiones</b>.<br>Tu Discord en tu torneo: <b>tu comunidad crece</b>.<br>Menú → <b>Solicitar ser creador de torneo</b>.</div></div>
+    </div>
+    <div class="texto fila-dc"><span class="qr"><img src="../comun/qr-discord.svg" alt=""></span><span>Discord: <b>discord.gg/eChkZZNhk</b></span></div>`
+];
+
+let estado = null, actual = -1;
+poner('#diapos', DIAPOS.map((_, i) => `<section class="diapo" data-i="${i}"></section>`).join(''));
+poner('#marcas', DIAPOS.map(() => '<span></span>').join(''));
+function rellenar(i) {
+  const s = document.querySelector(`.diapo[data-i="${i}"]`);
+  const html = DIAPOS[i](estado, calcularEvento());
+  if (s.dataset.html !== html) { s.innerHTML = html; s.dataset.html = html; }
+}
+function mostrar(i) {
+  rellenar(i);
+  document.querySelectorAll('.diapo').forEach((s, j) => {
+    s.classList.toggle('activa', j === i);
+    s.classList.toggle('antes', j < i);
+  });
+  document.querySelectorAll('#marcas span').forEach((p, j) => p.classList.toggle('on', j <= i));
+  poner('#contador', `${dos(i + 1)} / ${dos(DIAPOS.length)}`, 'textContent');
+  actual = i;
+}
+function revisar() {
+  if (!estado) return;
+  const i = diapoActual(estado);
+  if (i !== actual) mostrar(i); else rellenar(i);
+}
+conectar((nuevo) => { estado = nuevo; revisar(); });
+setInterval(revisar, 250);
+</script>
+</body></html>

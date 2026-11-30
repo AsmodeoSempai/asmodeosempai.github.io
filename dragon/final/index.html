@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Final · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+.arriba{position:absolute;left:70px;top:50px}
+.kick{font-weight:600;font-size:26px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+h1{font-weight:700;font-size:112px;line-height:.95;text-transform:uppercase;color:var(--blanco);margin-top:6px}
+.resumen{position:absolute;right:70px;top:70px;display:flex;gap:18px}
+.resumen .hud{padding:14px 24px;min-width:230px}
+.resumen .v{font-weight:700;font-size:52px;line-height:1;color:var(--blanco);margin-top:4px}
+.etapas{position:absolute;left:70px;right:70px;top:265px;display:grid;grid-template-columns:repeat(var(--etapas),1fr);gap:14px}
+.et{padding:16px 14px 14px;height:355px;display:flex;flex-direction:column}
+.et .n{font-weight:700;font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+.et .p{font-weight:700;font-size:29px;color:var(--blanco);text-transform:uppercase;line-height:1.03;margin-top:8px}
+.et .d{font-size:21px;line-height:1.13;margin-top:6px}
+.et .pt{margin-top:auto;font-weight:700;font-size:22px;color:var(--texto)}
+.et .s{margin-top:3px;font-weight:700;font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.et.Lista{border-color:rgba(255,183,3,.6)}
+.et.Lista .s{color:var(--amarillo)}
+.et.Pendiente .s{color:#FF6B6B}
+.et.actual{border-color:var(--rojo);background:rgba(214,40,40,.14)}
+.et.actual .s{color:var(--blanco)}
+.et.estrella .p{color:var(--amarillo)}
+.et .barra{margin-top:7px;height:5px}
+.abajo{position:absolute;left:70px;right:70px;bottom:50px;height:370px;display:grid;grid-template-columns:600px 1fr 1fr;gap:18px}
+.abajo>.hud{padding:18px}
+.prox{display:flex;flex-direction:column;justify-content:center}
+.prox .v{font-weight:700;font-size:50px;color:var(--blanco);line-height:1.05;margin-top:10px;overflow-wrap:anywhere}
+.abajo .promo{flex-direction:column;align-items:flex-start;gap:12px}
+.abajo .promo .qr{width:150px;height:150px}
+.abajo .promo b{font-size:27px}
+.abajo .promo p{font-size:20px}
+</style></head>
+<body>
+<div class="fondo-hud"><img src="../comun/img/portada.jpg" alt="" onerror="this.remove()"></div>
+<div class="arriba">
+  <div class="kick anim">Fin del stream</div>
+  <h1 class="anim anim-1">Gracias por <span class="rojo">venir</span></h1>
+</div>
+<div class="resumen anim anim-2">
+  <div class="hud"><div class="k">Etapas listas</div><div class="v num" id="r-listas">–</div></div>
+  <div class="hud"><div class="k" id="r-dias-k">Días que quedan</div><div class="v num" id="r-dias">–</div></div>
+</div>
+<div class="etapas anim anim-3" id="etapas"></div>
+<div class="abajo anim anim-4" id="abajo">
+  <div class="prox hud"><div class="k">Próximo stream</div><div class="v" id="prox">Atento a mis redes</div></div>
+  <div class="promo hud" id="p-creadores"></div>
+  <div class="promo hud" id="p-alas"></div>
+</div>
+<script src="../comun/comun.js?v=1"></script>
+<script>
+let estado = null;
+function pintar() {
+  if (!estado) return;
+  const ev = calcularEvento(), t = ahoraMs();
+  poner('#etapas', ETAPAS.map((n) => {
+    const s = estadoEtapa(estado, n, ev), a = ev.fase === 'durante' && n === ev.etapa, pts = puntosDe(estado, n), p = EVENTO.premios[n - 1];
+    const barra = a && s !== 'Lista' ? `<div class="barra"><i style="width:${Math.min(100, pts / EVENTO.meta * 100)}%"></i></div>` : '';
+    return `<div class="et hud ${s} ${a ? 'actual' : ''} ${n === EVENTO.etapas ? 'estrella' : ''}"><div class="n">Etapa ${n}</div><div class="p">${p.t}</div><div class="d">${p.d}</div>
+      <div class="pt num">${fmtPuntos(Math.min(pts, EVENTO.meta))} pts</div><div class="s">${s}${s === 'Lista' ? ' ✓' : ''}</div>${barra}</div>`;
+  }).join(''));
+  poner('#r-listas', `${etapasHechas(estado)} / ${EVENTO.etapas}`, 'textContent');
+  const dias = Math.min(DIAS, Math.max(0, Math.ceil((EVENTO.fin - t) / DIA)));
+  poner('#r-dias', ev.fase === 'despues' ? 'Fin' : String(dias), 'textContent');
+  poner('#prox', estado.config.proximoStream || 'Atento a mis redes', 'textContent');
+  poner('#p-creadores', tarjetaCreadores());
+  poner('#p-alas', tarjetaAlas());
+}
+conectar((n) => { estado = n; pintar(); });
+cadaSegundo(pintar);
+</script>
+</body></html>

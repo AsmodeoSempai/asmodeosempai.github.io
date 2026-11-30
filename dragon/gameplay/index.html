@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Gameplay · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+html,body{background:transparent}
+.prog{position:absolute;width:430px;padding:14px 18px 13px;opacity:0;transition:opacity .5s var(--entra)}
+.prog.listo{opacity:1}
+.prog.arriba-derecha{right:24px;top:24px}
+.prog.arriba-izquierda{left:24px;top:24px}
+.prog.abajo-derecha{right:24px;bottom:24px}
+.prog.abajo-izquierda{left:24px;bottom:24px}
+.prog .ttl{font-weight:700;font-size:29px;letter-spacing:.03em;text-transform:uppercase;color:var(--blanco);line-height:1.05}
+.prog .rumbo{font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--rojo)}
+.prog .fila{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px}
+.prog .pts{font-weight:700;font-size:32px;color:var(--blanco)}
+.prog .pts small{font-size:18px;color:var(--tenue)}
+.prog .pts.flash{animation:flash 1.1s var(--entra)}
+@keyframes flash{0%,35%{color:var(--amarillo);text-shadow:0 0 14px rgba(255,183,3,.7)}100%{color:var(--blanco);text-shadow:none}}
+.prog .barra{margin-top:4px}
+.prog .casillas{margin-top:10px}
+.prog .pie{display:flex;justify-content:space-between;margin-top:9px;font-weight:600;font-size:18px}
+.prog .pie em{font-style:normal;color:var(--amarillo)}
+.prog .ok{color:var(--amarillo)}
+
+/* Aviso: centrado y pegado al borde, para no tapar la mira */
+.franja{position:absolute;left:50%;width:1180px;min-height:126px;display:flex;align-items:center;gap:20px;padding:12px 20px 15px;
+  transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;
+  transition:opacity .45s var(--sale),transform .45s var(--sale)}
+/* Si comparte borde con el panel de la esquina, se angosta para no chocar con él */
+.franja.angosta{width:960px}
+.franja.abajo{bottom:14px}
+.franja.arriba{top:14px;transform:translateX(-50%) translateY(-30px)}
+.franja.visible{opacity:1;transform:translateX(-50%);transition:opacity .7s var(--entra),transform .7s var(--entra)}
+.franja .qr{width:100px;height:100px}
+.franja h2{font-weight:700;font-size:35px;text-transform:uppercase;color:var(--blanco);margin-top:4px;line-height:1}
+.franja.angosta h2{font-size:31px}
+.franja p{font-size:22px;margin-top:4px;line-height:1.18}
+.franja.angosta p{font-size:20px}
+.franja p b{color:var(--amarillo);font-weight:700}
+.franja .tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+.franja .tiempo i{display:block;height:100%;background:var(--rojo);width:100%}
+.franja.visible .tiempo i{animation:vaciar var(--dur,25s) linear forwards}
+@keyframes vaciar{to{width:0}}
+</style></head>
+<body class="transparente">
+<div id="prog" class="prog hud arriba-derecha">
+  <div class="ttl">Tanque Dragón</div>
+  <div class="rumbo">Rumbo al T-34-85 (TPO-50)</div>
+  <div class="fila"><span class="pts num" id="p-pts">0 <small>/ 35.000</small></span><span class="k num" id="p-pct">0%</span></div>
+  <div class="barra" id="p-barra"><i style="width:0"></i></div>
+  <div class="casillas" id="p-casillas"></div>
+  <div class="pie"><span id="p-etapa">Etapa 1</span><span id="p-cambio">—</span></div>
+</div>
+
+<div id="franja" class="franja hud abajo">
+  <div class="qr"><img id="franja-qr" src="../comun/qr-play.svg" alt=""></div>
+  <div id="franja-txt"></div>
+  <div class="tiempo"><i></i></div>
+</div>
+
+<script src="../comun/comun.js?v=1"></script>
+<script>
+const DURACION_AVISO = 25000;
+let estado = null, ultimosPts = null;
+const cargaPagina = Date.now();
+let indiceMsg = 0, ultimoAviso = 0, avisoN = null, mostrando = false, ocultarT = null;
+
+function proximoAviso() {
+  const c = estado.config;
+  return ultimoAviso ? ultimoAviso + c.avisoCadaMin * 60000 : cargaPagina + c.avisoPrimeroMin * 60000;
+}
+function mostrarAviso() {
+  const f = $('#franja'), lista = mensajesAviso(), m = lista[indiceMsg % lista.length];
+  clearTimeout(ocultarT);
+  poner('#franja-txt', m.html);
+  $('#franja-qr').src = '../comun/' + m.qr;
+  indiceMsg++;
+  ultimoAviso = Date.now();
+  mostrando = true;
+  f.classList.remove('visible'); void f.offsetWidth; // reinicia la animación
+  f.style.setProperty('--dur', DURACION_AVISO + 'ms');
+  f.classList.add('visible');
+  ocultarT = setTimeout(() => { f.classList.remove('visible'); mostrando = false; }, DURACION_AVISO);
+}
+function pintar() {
+  if (!estado) return;
+  const ev = calcularEvento(), e = ev.etapa, pts = puntosDe(estado, e), hecha = etapaHecha(estado, e);
+  const esquina = estado.config.panelEsquina;
+  const p = $('#prog'), clase = 'prog hud listo ' + esquina;
+  if (p.className !== clase) p.className = clase;
+  poner('#p-etapa', ev.fase === 'antes' ? 'Pronto' : `Etapa ${e === EVENTO.etapas ? '★' : e}/${EVENTO.etapas} · Día ${ev.dia}/${DIAS}`, 'textContent');
+  poner('#p-pts', `${fmtPuntos(Math.min(pts, 999999))} <small>/ ${fmtPuntos(EVENTO.meta)}</small>`);
+  if (ultimosPts !== null && ultimosPts !== e + ':' + pts) {
+    const n = $('#p-pts'); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash');
+  }
+  ultimosPts = e + ':' + pts;
+  const pct = hecha ? 100 : Math.min(100, Math.floor(pts / EVENTO.meta * 100));
+  poner('#p-pct', hecha ? '<span class="ok">Lista ✓</span>' : pct + '%');
+  $('#p-barra').classList.toggle('completa', hecha);
+  $('#p-barra i').style.width = pct + '%';
+  poner('#p-casillas', casillasHtml(estado, ev));
+  const t = textoCambio(ev), corte = t.indexOf(' ', 0);
+  poner('#p-cambio', ev.fase === 'despues' ? `<em>${t}</em>` : `${t.slice(0, corte)} <em class="num">${t.slice(corte + 4)}</em>`);
+
+  const f = $('#franja');
+  const pos = estado.config.avisoPosicion === 'arriba' ? 'arriba' : 'abajo';
+  if (!f.classList.contains(pos)) { f.classList.remove('arriba', 'abajo'); f.classList.add(pos); }
+  f.classList.toggle('angosta', esquina.startsWith(pos));
+
+  if (!mostrando && Date.now() >= proximoAviso()) mostrarAviso();
+}
+conectar((nuevo) => {
+  // "Lanzar aviso ahora" desde el panel (se ignora el valor que ya había al cargar)
+  const lanzar = avisoN !== null && nuevo.aviso.n > avisoN;
+  avisoN = nuevo.aviso.n;
+  estado = nuevo;
+  if (lanzar) mostrarAviso();
+  pintar();
+});
+cadaSegundo(pintar);
+</script>
+</body></html>

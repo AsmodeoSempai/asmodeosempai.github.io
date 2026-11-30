@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Pausa · Tanque Dragón</title>
+<link rel="stylesheet" href="../comun/comun.css?v=1">
+<style>
+.centro{position:absolute;left:100px;right:100px;top:210px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.centro .k{font-size:24px;color:var(--amarillo)}
+h1{font-weight:700;font-size:140px;text-transform:uppercase;color:var(--blanco);line-height:1;margin-top:12px}
+h1.largo{font-size:92px}
+.radar{position:relative;width:560px;height:3px;background:rgba(255,255,255,.12);margin-top:34px;overflow:hidden}
+.radar i{position:absolute;top:0;bottom:0;width:140px;background:linear-gradient(90deg,transparent,var(--rojo),transparent);animation:barrer 2.6s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes barrer{from{left:-140px}to{left:560px}}
+.sub{font-weight:600;font-size:34px;margin-top:26px}
+.mini{position:absolute;left:60px;bottom:60px;width:680px;padding:18px 22px}
+.mini .ttl{font-weight:700;font-size:32px;text-transform:uppercase;color:var(--blanco)}
+.mini .fila{display:flex;justify-content:space-between;margin:6px 0;font-weight:700;font-size:26px}
+.mini .casillas{margin-top:12px}
+.tarjeta{position:absolute;right:60px;bottom:60px;width:600px;height:190px}
+.tarjeta .qr{width:150px;height:150px}
+</style></head>
+<body>
+<div class="fondo-hud"><img src="../comun/img/tanque1.jpg" alt="" onerror="this.remove()"></div>
+<div class="centro">
+  <div class="k anim">Pausa táctica</div>
+  <h1 class="anim anim-1" id="mensaje">Vuelvo enseguida</h1>
+  <div class="radar anim anim-2"><i></i></div>
+  <div class="sub anim anim-3">No te vayas: seguimos rumbo al <span class="amarillo">T-34-85 (TPO-50)</span></div>
+</div>
+<div class="mini hud anim anim-4">
+  <div class="k">Progreso del evento</div>
+  <div class="ttl"><span class="rojo">Tanque Dragón</span> · <span id="m-etapa">Etapa 1</span></div>
+  <div class="fila"><span class="num" id="m-pts">0 / 35.000</span><span class="num amarillo" id="m-cambio"></span></div>
+  <div class="barra" id="m-barra"><i style="width:0"></i></div>
+  <div class="casillas" id="m-casillas"></div>
+</div>
+<div class="tarjeta promo hud anim anim-5" id="promo"></div>
+<script src="../comun/comun.js?v=1"></script>
+<script>
+let estado = null;
+function pintar() {
+  poner('#promo', promoRotativa());
+  if (!estado) return;
+  const ev = calcularEvento(), e = ev.etapa, pts = puntosDe(estado, e), h = etapaHecha(estado, e);
+  const msg = estado.config.mensajePausa || 'Vuelvo enseguida';
+  poner('#mensaje', msg, 'textContent');
+  $('#mensaje').classList.toggle('largo', msg.length > 24);
+  poner('#m-etapa', `Etapa ${e === EVENTO.etapas ? '★' : e}/${EVENTO.etapas}`, 'textContent');
+  poner('#m-pts', h ? 'Etapa lista ✓' : `${fmtPuntos(pts)} / ${fmtPuntos(EVENTO.meta)}`, 'textContent');
+  poner('#m-cambio', textoCambio(ev), 'textContent');
+  $('#m-barra').classList.toggle('completa', h);
+  $('#m-barra i').style.width = (h ? 100 : Math.min(100, pts / EVENTO.meta * 100)) + '%';
+  poner('#m-casillas', casillasHtml(estado, ev));
+}
+conectar((n) => { estado = n; pintar(); });
+cadaSegundo(pintar);
+</script>
+</body></html>
