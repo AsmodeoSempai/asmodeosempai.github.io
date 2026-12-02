@@ -24,6 +24,8 @@ html,body{background:transparent}
 .barra .fin .t{font-weight:700;font-size:calc(17 * var(--u));line-height:1.1;text-transform:uppercase;text-align:right;color:var(--blanco)}
 .barra .fin .t span{display:block;color:var(--tenue);font-weight:600;letter-spacing:.06em}
 .barra .qr{width:calc(76 * var(--u));height:calc(76 * var(--u));padding:calc(4 * var(--u))}
+html.navidad .barra .item:before{background:var(--copo) 0 0/contain no-repeat;transform:none;width:calc(22 * var(--u));height:calc(22 * var(--u));opacity:.9}
+html.navidad.nav-gorro-on .barra .etq .nav-gorro{left:calc(4 * var(--u));top:calc(-26 * var(--u));width:calc(46 * var(--u));height:calc(40 * var(--u))}
 </style></head>
 <body class="transparente">
 <div id="barra" class="barra">
@@ -35,8 +37,14 @@ html,body{background:transparent}
   <div class="fin"><div class="t">Gratis en<span>Google Play</span></div><div class="qr" id="qr"></div></div>
 </div>
 <script src="../comun/promo.js?v=3"></script>
+<script src="../../dragon/comun/navidad.js?v=1"></script>
 <script>
 $('#qr').innerHTML = qrHtml(PLAY_URL);
+Navidad.iniciar('franja');
+document.documentElement.style.setProperty('--copo', Navidad.svgUrl(Navidad.COPO));
+Navidad.adornar($('#barra'), false);
+Navidad.adornar($('.etq'));
+if (CLAVE) Navidad.seguir(llamar);
 let estado = null, firma = '';
 
 // Desplazamiento continuo: el contenido va duplicado para que la vuelta no se note.

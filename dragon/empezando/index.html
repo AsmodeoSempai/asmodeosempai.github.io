@@ -7,6 +7,8 @@
 h1{font-weight:700;font-size:112px;text-transform:uppercase;color:var(--blanco);line-height:1;margin-top:10px}
 .linea-roja{width:560px;margin-top:20px}
 .reloj{font-weight:700;font-size:210px;color:var(--blanco);line-height:1;margin-top:24px}
+.reloj-fila{display:flex;align-items:center;gap:34px}
+.copo-g{width:54px;height:54px;margin-top:24px;opacity:.85}
 .reloj.cero{color:var(--amarillo)}
 .sub{font-weight:600;font-size:32px;margin-top:12px;letter-spacing:.04em}
 .caja{position:absolute;left:60px;bottom:60px;width:1250px;height:170px;padding:18px 26px}
@@ -23,7 +25,7 @@ h1{font-weight:700;font-size:112px;text-transform:uppercase;color:var(--blanco);
   <div class="k anim">War Thunder · Evento Tanque Dragón</div>
   <h1 class="anim anim-1" id="titulo">El stream <span class="rojo">empieza</span> en</h1>
   <div class="linea-roja anim anim-2"></div>
-  <div class="reloj num anim anim-2" id="reloj">--:--</div>
+  <div class="reloj-fila"><span class="nav-solo copo-g"></span><div class="reloj num anim anim-2" id="reloj">--:--</div><span class="nav-solo copo-g"></span></div>
   <div class="sub anim anim-3">Rumbo al <span class="amarillo">T-34-85 (TPO-50)</span></div>
 </div>
 <div class="caja hud anim anim-4">
@@ -38,6 +40,10 @@ h1{font-weight:700;font-size:112px;text-transform:uppercase;color:var(--blanco);
 </div>
 <div class="tarjeta promo hud anim anim-5" id="promo"></div>
 <script src="../comun/comun.js?v=2"></script>
+<script src="../comun/navidad.js?v=1"></script>
+<script>Navidad.iniciar('escena');
+document.querySelectorAll('.copo-g').forEach((c) => { c.style.background = Navidad.svgUrl(Navidad.COPO) + ' 0 0/contain no-repeat'; });
+const conectarNav = (fn) => conectar((n) => { Navidad.aplicar(n.navidad); fn(n); });</script>
 <script>
 let estado = null, objetivo = null, cuentaN = null, usaPanel = false;
 const carga = Date.now();
@@ -66,7 +72,7 @@ function pintar() {
   $('#c-barra').classList.toggle('completa', h);
   $('#c-barra i').style.width = (h ? 100 : Math.min(100, pts / EVENTO.meta * 100)) + '%';
 }
-conectar((nuevo) => {
+conectarNav((nuevo) => {
   // Si al abrir ya hay una cuenta lanzada desde el panel y sigue corriendo, se usa esa.
   if (cuentaN === null && nuevo.cuenta.fin > Date.now()) { usaPanel = true; objetivo = nuevo.cuenta.fin; }
   if (cuentaN !== null && nuevo.cuenta.n > cuentaN) { usaPanel = true; objetivo = nuevo.cuenta.fin; }

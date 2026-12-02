@@ -36,8 +36,13 @@ html,body{background:transparent}
   <div class="tiempo"><i id="tiempo"></i></div>
 </div>
 <script src="../comun/promo.js?v=2"></script>
+<script src="../../dragon/comun/navidad.js?v=1"></script>
 <script>
 $('#qr').innerHTML = qrHtml(PLAY_URL);
+Navidad.iniciar('banner');
+Navidad.adornar($('#banner'));
+$('#etiqueta').classList.add('nav-copo');
+if (CLAVE) Navidad.seguir(llamar);
 // Solo para revisar: ?ver deja el banner fijo en pantalla.
 const FIJO = PARAMS.has('ver');
 let estado = null, claveVista = '', tarjetaVista = -1;

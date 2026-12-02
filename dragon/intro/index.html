@@ -82,6 +82,9 @@
 <div id="diapos"></div>
 <div class="pie"><span class="k num" id="contador">01 / 09</span><div class="marcas" id="marcas"></div><span class="k" style="margin-left:auto">Rumbo al T-34-85 (TPO-50) · Tanque Dragón</span></div>
 <script src="../comun/comun.js?v=2"></script>
+<script src="../comun/navidad.js?v=1"></script>
+<script>Navidad.iniciar('escena');
+const conectarNav = (fn) => conectar((n) => { Navidad.aplicar(n.navidad); fn(n); });</script>
 <script>
 const fechaHora = (ts) => `${fmtFechaCorta(ts)} · ${fmtHora(ts)}`;
 const DIAPOS = [
@@ -199,7 +202,7 @@ function revisar() {
   const i = diapoActual(estado);
   if (i !== actual) mostrar(i); else rellenar(i);
 }
-conectar((nuevo) => { estado = nuevo; revisar(); });
+conectarNav((nuevo) => { estado = nuevo; revisar(); });
 setInterval(revisar, 250);
 </script>
 </body></html>

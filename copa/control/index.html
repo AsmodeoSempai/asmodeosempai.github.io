@@ -93,6 +93,20 @@ details.sec>summary{cursor:pointer;font-weight:700;font-size:15px;letter-spacing
 </div>
 
 <details class="sec">
+  <summary>Navidad <span id="nav-est"></span></summary>
+  <div class="dos">
+    <label>Tema<select data-nav="modo"><option value="auto">Automático (1 dic–6 ene)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
+    <label>Nieve en gameplay<select data-nav="nieve"><option value="no">Apagada</option><option value="suave">Suave</option><option value="media">Media</option></select></label>
+    <label>Guirnalda<select data-nav="guirnalda"><option value="true">Sí</option><option value="false">No</option></select></label>
+    <label>Gorro en paneles<select data-nav="gorro"><option value="true">Sí</option><option value="false">No</option></select></label>
+  </div>
+  <div class="fila"><button id="nav-zonas">Ver zonas libres</button></div>
+  <label>Zonas libres (una por línea: nombre, x, y, ancho, alto; «elipse» al final para la mira)
+    <textarea id="nav-txt" rows="8" spellcheck="false" style="font:600 13px var(--fuente);color:var(--blanco);background:#0d0d0d;border:1px solid #3a3a3a;padding:6px;width:100%;margin-top:3px;color-scheme:dark"></textarea></label>
+  <div class="fila"><button id="nav-guardar">Guardar zonas</button></div>
+  <div class="nota">Medidas en pantalla de 1920×1080. La nieve se desvanece al entrar en una zona y la guirnalda deja un hueco sobre las de arriba. También adorna la franja y el banner de la promo.</div>
+</details>
+<details class="sec">
   <summary>Configuración</summary>
   <div class="dos">
     <label>Empezando (min)<input type="number" min="1" max="180" data-cfg="empezandoMin"></label>
@@ -231,6 +245,53 @@ campos.forEach((el) => {
 });
 $('#guardar').addEventListener('click', () => guardar(false));
 $('#guardar-seg').addEventListener('click', () => guardar(true));
+
+// ---------- Navidad ----------
+const zonasATexto = (zs) => (zs || []).map((z) => [z.n, z.x, z.y, z.w, z.h].join(', ') + (z.t === 'elipse' ? ', elipse' : '')).join('\n');
+function navidadEncendida(n) {
+  if (!n || n.modo === 'no') return false;
+  if (n.modo === 'si') return true;
+  const md = new Date().toLocaleDateString('en-CA', { timeZone: ZONA }).slice(5);
+  return md >= '12-01' || md <= '01-06';
+}
+function pintarNavidad() {
+  const n = estado && estado.navidad;
+  if (!n) return;
+  document.querySelectorAll('[data-nav]').forEach((el) => { if (document.activeElement !== el) el.value = String(n[el.dataset.nav]); });
+  const txt = $('#nav-txt');
+  if (document.activeElement !== txt && !txt.classList.contains('sucio')) txt.value = zonasATexto(n.zonas);
+  poner('#nav-zonas', n.verZonas ? 'Ocultar zonas libres' : 'Ver zonas libres', 'textContent');
+  $('#nav-zonas').classList.toggle('sel', !!n.verZonas);
+  poner('#nav-est', navidadEncendida(n) ? '· encendido' : '· apagado', 'textContent');
+}
+async function navidad(valores, msg) {
+  try {
+    ultimaAccion = Date.now();
+    estado = await llamar('overlay_dragon_navidad', { p_valores: valores });
+    ultimaAccion = Date.now();
+    pintar(); pintarNavidad();
+    if (msg) toast(msg);
+    return true;
+  } catch (e) { toast('No se pudo: ' + e.message, true); return false; }
+}
+document.querySelectorAll('[data-nav]').forEach((el) => el.addEventListener('change', () => {
+  const v = el.value === 'true' ? true : el.value === 'false' ? false : el.value;
+  navidad({ [el.dataset.nav]: v }, 'Guardado');
+}));
+$('#nav-zonas').addEventListener('click', () => navidad({ verZonas: !estado.navidad.verZonas }));
+$('#nav-txt').addEventListener('input', () => $('#nav-txt').classList.add('sucio'));
+$('#nav-guardar').addEventListener('click', async () => {
+  const zonas = [];
+  for (const linea of $('#nav-txt').value.split('\n')) {
+    if (!linea.trim()) continue;
+    const p = linea.split(',').map((x) => x.trim());
+    const [x, y, w, h] = p.slice(1, 5).map(Number);
+    if (p.length < 5 || [x, y, w, h].some((v) => !Number.isFinite(v))) return toast('Revisa la línea: ' + linea.slice(0, 30), true);
+    zonas.push({ n: p[0], x, y, w, h, t: p[5] === 'elipse' ? 'elipse' : 'rect' });
+  }
+  if (await navidad({ zonas }, 'Zonas guardadas')) $('#nav-txt').classList.remove('sucio');
+});
+setInterval(pintarNavidad, 1000);
 
 // Una consulta que salió antes de tu último clic puede traer datos viejos: se ignora.
 conectar((n) => { if (Date.now() - ultimaAccion < 1500) return; estado = n; pintar(); });

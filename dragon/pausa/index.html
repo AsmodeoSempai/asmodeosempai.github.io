@@ -34,13 +34,17 @@ h1.largo{font-size:92px}
 </div>
 <div class="tarjeta promo hud anim anim-5" id="promo"></div>
 <script src="../comun/comun.js?v=2"></script>
+<script src="../comun/navidad.js?v=1"></script>
+<script>Navidad.iniciar('escena');
+const conectarNav = (fn) => conectar((n) => { Navidad.aplicar(n.navidad); fn(n); });</script>
 <script>
 let estado = null;
 function pintar() {
   poner('#promo', promoRotativa());
   if (!estado) return;
   const ev = calcularEvento(), e = ev.etapa, pts = puntosDe(estado, e), h = etapaHecha(estado, e);
-  const msg = estado.config.mensajePausa || 'Vuelvo enseguida';
+  let msg = estado.config.mensajePausa || 'Vuelvo enseguida';
+  if (Navidad.activo(estado.navidad) && msg === 'Vuelvo enseguida') msg = 'Vuelvo enseguida · ¡Felices fiestas!';
   poner('#mensaje', msg, 'textContent');
   $('#mensaje').classList.toggle('largo', msg.length > 24);
   poner('#m-etapa', `Etapa ${e === EVENTO.etapas ? '★' : e}/${EVENTO.etapas}`, 'textContent');
@@ -50,7 +54,7 @@ function pintar() {
   $('#m-barra i').style.width = (h ? 100 : Math.min(100, pts / EVENTO.meta * 100)) + '%';
   poner('#m-casillas', casillasHtml(estado, ev));
 }
-conectar((n) => { estado = n; pintar(); });
+conectarNav((n) => { estado = n; pintar(); });
 cadaSegundo(pintar);
 </script>
 </body></html>

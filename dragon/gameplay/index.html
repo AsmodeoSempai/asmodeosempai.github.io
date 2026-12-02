@@ -59,7 +59,10 @@ html,body{background:transparent}
 </div>
 
 <script src="../comun/comun.js?v=2"></script>
+<script src="../comun/navidad.js?v=1"></script>
 <script>
+Navidad.iniciar('gameplay');
+Navidad.adornar($('#prog'));
 const DURACION_AVISO = 25000;
 let estado = null, ultimosPts = null;
 const cargaPagina = Date.now();
@@ -73,6 +76,8 @@ function mostrarAviso() {
   const f = $('#franja'), lista = mensajesAviso(), m = lista[indiceMsg % lista.length];
   clearTimeout(ocultarT);
   poner('#franja-txt', m.html);
+  $('#franja-txt h2')?.classList.add('nav-copo');
+  document.documentElement.classList.toggle('nav-oculta-guirnalda', f.classList.contains('arriba'));
   $('#franja-qr').src = '../comun/' + m.qr;
   indiceMsg++;
   ultimoAviso = Date.now();
@@ -80,7 +85,7 @@ function mostrarAviso() {
   f.classList.remove('visible'); void f.offsetWidth; // reinicia la animación
   f.style.setProperty('--dur', DURACION_AVISO + 'ms');
   f.classList.add('visible');
-  ocultarT = setTimeout(() => { f.classList.remove('visible'); mostrando = false; }, DURACION_AVISO);
+  ocultarT = setTimeout(() => { f.classList.remove('visible'); mostrando = false; document.documentElement.classList.remove('nav-oculta-guirnalda'); }, DURACION_AVISO);
 }
 function pintar() {
   if (!estado) return;
@@ -114,6 +119,7 @@ conectar((nuevo) => {
   const lanzar = avisoN !== null && nuevo.aviso.n > avisoN;
   avisoN = nuevo.aviso.n;
   estado = nuevo;
+  Navidad.aplicar(nuevo.navidad);
   if (lanzar) mostrarAviso();
   pintar();
 });

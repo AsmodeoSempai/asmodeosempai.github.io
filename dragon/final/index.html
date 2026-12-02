@@ -25,6 +25,7 @@ h1{font-weight:700;font-size:112px;line-height:.95;text-transform:uppercase;colo
 .abajo{position:absolute;left:70px;right:70px;bottom:50px;height:370px;display:grid;grid-template-columns:600px 1fr 1fr;gap:18px}
 .abajo>.hud{padding:18px}
 .prox{display:flex;flex-direction:column;justify-content:center}
+.prox .fiestas{font-weight:700;font-size:26px;color:var(--amarillo);margin-bottom:14px;line-height:1.1}
 .prox .v{font-weight:700;font-size:50px;color:var(--blanco);line-height:1.05;margin-top:10px;overflow-wrap:anywhere}
 .abajo .promo{flex-direction:column;align-items:flex-start;gap:12px}
 .abajo .promo .qr{width:150px;height:150px}
@@ -43,11 +44,14 @@ h1{font-weight:700;font-size:112px;line-height:.95;text-transform:uppercase;colo
 </div>
 <div class="etapas anim anim-3" id="etapas"></div>
 <div class="abajo anim anim-4" id="abajo">
-  <div class="prox hud"><div class="k">Próximo stream</div><div class="v" id="prox">Atento a mis redes</div></div>
+  <div class="prox hud"><div class="fiestas nav-solo nav-copo">¡Felices fiestas de parte de Asmodeo Sempai!</div><div class="k">Próximo stream</div><div class="v" id="prox">Atento a mis redes</div></div>
   <div class="promo hud" id="p-creadores"></div>
   <div class="promo hud" id="p-alas"></div>
 </div>
 <script src="../comun/comun.js?v=2"></script>
+<script src="../comun/navidad.js?v=1"></script>
+<script>Navidad.iniciar('escena');
+const conectarNav = (fn) => conectar((n) => { Navidad.aplicar(n.navidad); fn(n); });</script>
 <script>
 let estado = null;
 function pintar() {
@@ -66,7 +70,7 @@ function pintar() {
   poner('#p-creadores', tarjetaCreadores());
   poner('#p-alas', tarjetaAlas());
 }
-conectar((n) => { estado = n; pintar(); });
+conectarNav((n) => { estado = n; pintar(); });
 cadaSegundo(pintar);
 </script>
 </body></html>
